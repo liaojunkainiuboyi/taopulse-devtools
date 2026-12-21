@@ -1,0 +1,235 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 720" width="1200" height="720" role="img" aria-labelledby="taopulse-title taopulse-desc">
+  <title id="taopulse-title">TaoPulse Bittensor dTAO and Yuma Consensus v3 Architecture</title>
+  <desc id="taopulse-desc">Three-tier architecture diagram for TaoPulse showing the Zero-Build Interactive Web Workbench, the Zero-Dependency Python Stdlib dTAO AMM, Yuma Consensus v3, Liquid Alpha, Pre-Flight Weight Auditor, and pytest Scaffold Generator, and the Pure-Python Substrate Storage and Live Subtensor Finney and Testnet RPC Layer.</desc>
+
+  <defs>
+    <linearGradient id="bgGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#04060A"/>
+      <stop offset="50%" stop-color="#06080D"/>
+      <stop offset="100%" stop-color="#04060A"/>
+    </linearGradient>
+
+    <linearGradient id="panelGrad" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#0D131F"/>
+      <stop offset="100%" stop-color="#090D16"/>
+    </linearGradient>
+
+    <linearGradient id="cardGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#111927"/>
+      <stop offset="100%" stop-color="#0B101B"/>
+    </linearGradient>
+
+    <linearGradient id="emeraldCyan" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#10F5A0"/>
+      <stop offset="55%" stop-color="#38BDF8"/>
+      <stop offset="100%" stop-color="#A78BFA"/>
+    </linearGradient>
+
+    <linearGradient id="violetAmber" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#A78BFA"/>
+      <stop offset="100%" stop-color="#F59E0B"/>
+    </linearGradient>
+
+    <linearGradient id="cyanEmerald" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#38BDF8"/>
+      <stop offset="100%" stop-color="#10F5A0"/>
+    </linearGradient>
+
+    <pattern id="grid" width="32" height="32" patternUnits="userSpaceOnUse">
+      <path d="M 32 0 L 0 0 0 32" fill="none" stroke="#1E293B" stroke-width="0.6" stroke-opacity="0.35"/>
+    </pattern>
+
+    <marker id="arrowMint" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1.5 L 8.5 5 L 0 8.5 z" fill="#10F5A0"/>
+    </marker>
+    <marker id="arrowBlue" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1.5 L 8.5 5 L 0 8.5 z" fill="#38BDF8"/>
+    </marker>
+    <marker id="arrowViolet" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1.5 L 8.5 5 L 0 8.5 z" fill="#A78BFA"/>
+    </marker>
+  </defs>
+
+  <!-- Background -->
+  <rect width="1200" height="720" fill="url(#bgGrad)"/>
+  <rect width="1200" height="720" fill="url(#grid)"/>
+
+  <!-- Header -->
+  <g transform="translate(36, 18)">
+    <rect x="0" y="4" width="10" height="44" rx="3" fill="url(#emeraldCyan)"/>
+    <text x="22" y="23" fill="#F8FAFC" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="20" font-weight="800" letter-spacing="0.6">TAOPULSE · BITTENSOR dTAO &amp; YUMA CONSENSUS v3 ARCHITECTURE</text>
+    <text x="22" y="44" fill="#94A3B8" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="12.5" font-weight="500">Dynamic TAO AMM Simulator · Liquid Alpha Weight Auditor · Zero-Pip Substrate Storage &amp; Live Subtensor RPC Suite</text>
+
+    <!-- Protocol Badges -->
+    <g transform="translate(752, 6)">
+      <rect x="0" y="0" width="122" height="26" rx="13" fill="#052E20" stroke="#10F5A0" stroke-width="1.2"/>
+      <circle cx="15" cy="13" r="4" fill="#10F5A0"/>
+      <text x="26" y="17" fill="#A7F3D0" font-family="'SFMono-Regular', Consolas, Menlo, monospace" font-size="11" font-weight="700">FINNEY LIVE</text>
+
+      <rect x="130" y="0" width="120" height="26" rx="13" fill="#1E1438" stroke="#A78BFA" stroke-width="1.2"/>
+      <text x="190" y="17" text-anchor="middle" fill="#DDD6FE" font-family="'SFMono-Regular', Consolas, Menlo, monospace" font-size="11" font-weight="700">TRACK 2 TOOLS</text>
+
+      <rect x="258" y="0" width="118" height="26" rx="13" fill="#0B2236" stroke="#38BDF8" stroke-width="1.2"/>
+      <text x="317" y="17" text-anchor="middle" fill="#BAE6FD" font-family="'SFMono-Regular', Consolas, Menlo, monospace" font-size="11" font-weight="700">ZERO-PIP CLI</text>
+    </g>
+  </g>
+
+  <!-- ===================================================================== -->
+  <!-- TIER 1: INTERACTIVE WEB WORKBENCH (app/)                              -->
+  <!-- ===================================================================== -->
+  <g transform="translate(36, 78)">
+    <rect x="0" y="0" width="1128" height="154" rx="12" fill="url(#panelGrad)" stroke="#134E4A" stroke-width="1.5"/>
+    <rect x="0" y="0" width="1128" height="4" rx="2" fill="url(#emeraldCyan)"/>
+
+    <rect x="18" y="14" width="68" height="22" rx="5" fill="#052E20" stroke="#10F5A0" stroke-width="1"/>
+    <text x="52" y="29" text-anchor="middle" fill="#10F5A0" font-family="'SFMono-Regular', Consolas, Menlo, monospace" font-size="11" font-weight="700">TIER 1</text>
+    <text x="98" y="29" fill="#F1F5F9" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="14" font-weight="700">Interactive Web Workbench (app/) · Standalone HTML5 Canvas Telemetry &amp; Diagnostics</text>
+
+    <!-- Provenance Indicators -->
+    <rect x="708" y="12" width="194" height="24" rx="12" fill="#052E20" stroke="#10F5A0" stroke-width="1"/>
+    <circle cx="722" cy="24" r="3.5" fill="#10F5A0"/>
+    <text x="733" y="28" fill="#A7F3D0" font-family="'SFMono-Regular', Consolas, Menlo, monospace" font-size="10.2" font-weight="700">LIVE SUBTENSOR RPC</text>
+
+    <rect x="910" y="12" width="200" height="24" rx="12" fill="#2A1F07" stroke="#F59E0B" stroke-width="1"/>
+    <circle cx="924" cy="24" r="3.5" fill="#F59E0B"/>
+    <text x="935" y="28" fill="#FDE68A" font-family="'SFMono-Regular', Consolas, Menlo, monospace" font-size="10.2" font-weight="700">VERIFIED SNAPSHOT</text>
+
+    <!-- 4 Workbench Tabs -->
+    <g transform="translate(18, 48)">
+      <rect x="0" y="0" width="264" height="90" rx="8" fill="url(#cardGrad)" stroke="#1E293B" stroke-width="1.2"/>
+      <text x="12" y="21" fill="#10F5A0" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="12" font-weight="700">Tab 1 · dTAO AMM &amp; Buyback Lab</text>
+      <text x="12" y="40" fill="#CBD5E1" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="11">SN-42, SN-1 &amp; Whale Dump Presets</text>
+      <text x="12" y="57" fill="#94A3B8" font-family="'SFMono-Regular', Consolas, Menlo, monospace" font-size="10">Canvas Slippage &amp; Price Impact Curve</text>
+      <text x="12" y="75" fill="#38BDF8" font-family="'SFMono-Regular', Consolas, Menlo, monospace" font-size="10">Multi-Tempo Emission + Auto-Buyback</text>
+    </g>
+
+    <g transform="translate(294, 48)">
+      <rect x="0" y="0" width="264" height="90" rx="8" fill="url(#cardGrad)" stroke="#1E293B" stroke-width="1.2"/>
+      <text x="12" y="21" fill="#A78BFA" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="12" font-weight="700">Tab 2 · Yuma v3 &amp; Liquid Alpha</text>
+      <text x="12" y="40" fill="#CBD5E1" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="11">Healthy, Cartel &amp; Outlier Presets</text>
+      <text x="12" y="57" fill="#94A3B8" font-family="'SFMono-Regular', Consolas, Menlo, monospace" font-size="10">Interactive V x M Weight/Bond Heatmap</text>
+      <text x="12" y="75" fill="#10F5A0" font-family="'SFMono-Regular', Consolas, Menlo, monospace" font-size="10">Kappa &amp; EMA Alpha Sliders + Payouts</text>
+    </g>
+
+    <g transform="translate(570, 48)">
+      <rect x="0" y="0" width="264" height="90" rx="8" fill="url(#cardGrad)" stroke="#1E293B" stroke-width="1.2"/>
+      <text x="12" y="21" fill="#F59E0B" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="12" font-weight="700">Tab 3 · Pre-Flight Weight Auditor</text>
+      <text x="12" y="40" fill="#CBD5E1" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="11">7-Point set_weights Safety Engine</text>
+      <text x="12" y="57" fill="#94A3B8" font-family="'SFMono-Regular', Consolas, Menlo, monospace" font-size="10">0-100 Health Gauge + PASS/WARN/FAIL</text>
+      <text x="12" y="75" fill="#F43F5E" font-family="'SFMono-Regular', Consolas, Menlo, monospace" font-size="10">Cosine Cartel, Gini &amp; Clipping Loss</text>
+    </g>
+
+    <g transform="translate(846, 48)">
+      <rect x="0" y="0" width="264" height="90" rx="8" fill="url(#cardGrad)" stroke="#1E293B" stroke-width="1.2"/>
+      <text x="12" y="21" fill="#38BDF8" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="12" font-weight="700">Tab 4 · Test Harness &amp; RPC Console</text>
+      <text x="12" y="40" fill="#CBD5E1" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="11">1-Click pytest Subnet Generator</text>
+      <text x="12" y="57" fill="#94A3B8" font-family="'SFMono-Regular', Consolas, Menlo, monospace" font-size="10">Copyable taopulse.py CLI Commands</text>
+      <text x="12" y="75" fill="#10F5A0" font-family="'SFMono-Regular', Consolas, Menlo, monospace" font-size="10">Raw Subtensor JSON-RPC Inspector</text>
+    </g>
+  </g>
+
+  <!-- Tier 1 -> Tier 2 Connectors -->
+  <g>
+    <line x1="330" y1="232" x2="330" y2="266" stroke="#10F5A0" stroke-width="2" marker-end="url(#arrowMint)"/>
+    <rect x="188" y="240" width="284" height="19" rx="4" fill="#06080D" stroke="#10F5A0" stroke-width="0.9"/>
+    <text x="330" y="253" text-anchor="middle" fill="#A7F3D0" font-family="'SFMono-Regular', Consolas, Menlo, monospace" font-size="10">Exact JS/Python Economic &amp; Yuma Parity</text>
+
+    <line x1="870" y1="232" x2="870" y2="266" stroke="#A78BFA" stroke-width="2" marker-end="url(#arrowViolet)"/>
+    <rect x="726" y="240" width="288" height="19" rx="4" fill="#06080D" stroke="#A78BFA" stroke-width="0.9"/>
+    <text x="870" y="253" text-anchor="middle" fill="#DDD6FE" font-family="'SFMono-Regular', Consolas, Menlo, monospace" font-size="10">CI/CD Validator Audit &amp; pytest Export</text>
+  </g>
+
+  <!-- ===================================================================== -->
+  <!-- TIER 2: PYTHON STDLIB ENGINE & DEVELOPER CLI                          -->
+  <!-- ===================================================================== -->
+  <g transform="translate(36, 270)">
+    <rect x="0" y="0" width="1128" height="190" rx="12" fill="url(#panelGrad)" stroke="#3B2F63" stroke-width="1.5"/>
+    <rect x="0" y="0" width="1128" height="4" rx="2" fill="url(#violetAmber)"/>
+
+    <rect x="18" y="14" width="68" height="22" rx="5" fill="#1E1438" stroke="#A78BFA" stroke-width="1"/>
+    <text x="52" y="29" text-anchor="middle" fill="#A78BFA" font-family="'SFMono-Regular', Consolas, Menlo, monospace" font-size="11" font-weight="700">TIER 2</text>
+    <text x="98" y="29" fill="#F1F5F9" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="14" font-weight="700">Zero-Dependency Python Stdlib Simulation, Audit &amp; Scaffolding Core (core/ + taopulse.py)</text>
+
+    <!-- Card 2.1 -->
+    <g transform="translate(18, 48)">
+      <rect x="0" y="0" width="352" height="126" rx="8" fill="url(#cardGrad)" stroke="#1E293B" stroke-width="1.2"/>
+      <text x="14" y="22" fill="#10F5A0" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="12.5" font-weight="700">core/dtao_engine.py · Dynamic TAO AMM</text>
+      <text x="14" y="42" fill="#CBD5E1" font-family="'SFMono-Regular', Consolas, Menlo, monospace" font-size="10.2">k = tao_in * alpha_in · p = tao_in / alpha_in</text>
+      <text x="14" y="60" fill="#94A3B8" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="11">Exact stake/unstake slippage &amp; 20-pt impact curve</text>
+      <text x="14" y="78" fill="#94A3B8" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="11">360-blk tempo injection: 18% owner / 41% M / 41% V</text>
+      <text x="14" y="96" fill="#38BDF8" font-family="'SFMono-Regular', Consolas, Menlo, monospace" font-size="10">Root Prop Cap =&gt; Chain Buyback Price Lift</text>
+      <text x="14" y="114" fill="#F59E0B" font-family="'SFMono-Regular', Consolas, Menlo, monospace" font-size="10">whale_stress_test(whale_tao) Rug Resilience</text>
+    </g>
+
+    <!-- Card 2.2 -->
+    <g transform="translate(388, 48)">
+      <rect x="0" y="0" width="352" height="126" rx="8" fill="url(#cardGrad)" stroke="#1E293B" stroke-width="1.2"/>
+      <text x="14" y="22" fill="#A78BFA" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="12.5" font-weight="700">core/yuma_engine.py · Yuma v3 &amp; Auditor</text>
+      <text x="14" y="42" fill="#CBD5E1" font-family="'SFMono-Regular', Consolas, Menlo, monospace" font-size="10.2">C_j (kappa stake), W_bar = min(W_ij, C_j)</text>
+      <text x="14" y="60" fill="#94A3B8" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="11">Ranks R_j, Trust T_j, Incentives I_j, Dividends D_i</text>
+      <text x="14" y="78" fill="#94A3B8" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="11">Liquid Alpha Dynamic EMA Bond Matrix B_ij</text>
+      <text x="14" y="96" fill="#F59E0B" font-family="'SFMono-Regular', Consolas, Menlo, monospace" font-size="10">audit_weights(): 7 Automated Safety Checks</text>
+      <text x="14" y="114" fill="#10F5A0" font-family="'SFMono-Regular', Consolas, Menlo, monospace" font-size="10">Bounds · Clipping · Cosine Cartel · Gini · Tempo</text>
+    </g>
+
+    <!-- Card 2.3 -->
+    <g transform="translate(758, 48)">
+      <rect x="0" y="0" width="352" height="126" rx="8" fill="url(#cardGrad)" stroke="#1E293B" stroke-width="1.2"/>
+      <text x="14" y="22" fill="#38BDF8" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="12.5" font-weight="700">core/scaffold.py + taopulse.py + tests/</text>
+      <text x="14" y="42" fill="#CBD5E1" font-family="'SFMono-Regular', Consolas, Menlo, monospace" font-size="10.2">python taopulse.py live --network finney</text>
+      <text x="14" y="60" fill="#CBD5E1" font-family="'SFMono-Regular', Consolas, Menlo, monospace" font-size="10.2">python taopulse.py sim-amm --tempos 30</text>
+      <text x="14" y="78" fill="#CBD5E1" font-family="'SFMono-Regular', Consolas, Menlo, monospace" font-size="10.2">python taopulse.py audit-weights --preset</text>
+      <text x="14" y="96" fill="#CBD5E1" font-family="'SFMono-Regular', Consolas, Menlo, monospace" font-size="10.2">python taopulse.py scaffold --netuid 1</text>
+      <text x="14" y="114" fill="#10F5A0" font-family="'SFMono-Regular', Consolas, Menlo, monospace" font-size="10">Suite: tests/test_taopulse.py (Math + Live RPC)</text>
+    </g>
+  </g>
+
+  <!-- Tier 2 -> Tier 3 Connectors -->
+  <g>
+    <line x1="310" y1="460" x2="310" y2="494" stroke="#38BDF8" stroke-width="2" marker-end="url(#arrowBlue)"/>
+    <rect x="158" y="468" width="304" height="19" rx="4" fill="#06080D" stroke="#38BDF8" stroke-width="0.9"/>
+    <text x="310" y="481" text-anchor="middle" fill="#BAE6FD" font-family="'SFMono-Regular', Consolas, Menlo, monospace" font-size="10">Twox128 + Blake2b-128Concat Storage Keys</text>
+
+    <line x1="890" y1="460" x2="890" y2="494" stroke="#10F5A0" stroke-width="2" marker-end="url(#arrowMint)"/>
+    <rect x="744" y="468" width="292" height="19" rx="4" fill="#06080D" stroke="#10F5A0" stroke-width="0.9"/>
+    <text x="890" y="481" text-anchor="middle" fill="#A7F3D0" font-family="'SFMono-Regular', Consolas, Menlo, monospace" font-size="10">HTTPS / WSS Substrate JSON-RPC 2.0</text>
+  </g>
+
+  <!-- ===================================================================== -->
+  <!-- TIER 3: SUBSTRATE STORAGE CODEC & LIVE SUBTENSOR RPC LAYER            -->
+  <!-- ===================================================================== -->
+  <g transform="translate(36, 498)">
+    <rect x="0" y="0" width="1128" height="170" rx="12" fill="url(#panelGrad)" stroke="#1E3A5F" stroke-width="1.5"/>
+    <rect x="0" y="0" width="1128" height="4" rx="2" fill="url(#cyanEmerald)"/>
+
+    <rect x="18" y="14" width="68" height="22" rx="5" fill="#0B2236" stroke="#38BDF8" stroke-width="1"/>
+    <text x="52" y="29" text-anchor="middle" fill="#38BDF8" font-family="'SFMono-Regular', Consolas, Menlo, monospace" font-size="11" font-weight="700">TIER 3</text>
+    <text x="98" y="29" fill="#F1F5F9" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="14" font-weight="700">Pure-Python Substrate Storage Codec &amp; Live Bittensor Subtensor Nodes (core/subtensor_rpc.py)</text>
+
+    <!-- Left Column: Substrate Storage -->
+    <g transform="translate(18, 46)">
+      <rect x="0" y="0" width="538" height="108" rx="8" fill="url(#cardGrad)" stroke="#1E293B" stroke-width="1.2"/>
+      <text x="14" y="21" fill="#38BDF8" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="12.5" font-weight="700">Zero-Pip Substrate Key Hasher &amp; SCALE RAO Decoder</text>
+      <text x="14" y="42" fill="#CBD5E1" font-family="'SFMono-Regular', Consolas, Menlo, monospace" font-size="10.2">Twox64/Twox128 (xxhash64 seeds 0,1) + Blake2b-128Concat</text>
+      <text x="14" y="61" fill="#94A3B8" font-family="'SFMono-Regular', Consolas, Menlo, monospace" font-size="10">SubtensorModule::TotalNetworks · SubnetTAO(netuid)</text>
+      <text x="14" y="79" fill="#94A3B8" font-family="'SFMono-Regular', Consolas, Menlo, monospace" font-size="10">SubtensorModule::SubnetAlphaIn · SubnetAlphaOut(netuid)</text>
+      <text x="14" y="98" fill="#10F5A0" font-family="'SFMono-Regular', Consolas, Menlo, monospace" font-size="10">Little-Endian SCALE u16 / u64 =&gt; Exact TAO (1e-9 RAO)</text>
+    </g>
+
+    <!-- Right Column: Live Subtensor Nodes -->
+    <g transform="translate(572, 46)">
+      <rect x="0" y="0" width="538" height="108" rx="8" fill="url(#cardGrad)" stroke="#1E293B" stroke-width="1.2"/>
+      <text x="14" y="21" fill="#10F5A0" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="12.5" font-weight="700">Live Bittensor Subtensor Network Endpoints</text>
+      <text x="14" y="42" fill="#A7F3D0" font-family="'SFMono-Regular', Consolas, Menlo, monospace" font-size="10.2">Finney Mainnet · entrypoint-finney.opentensor.ai:443</text>
+      <text x="14" y="60" fill="#BAE6FD" font-family="'SFMono-Regular', Consolas, Menlo, monospace" font-size="10.2">Testnet        · test.finney.opentensor.ai:443</text>
+      <text x="14" y="79" fill="#94A3B8" font-family="'SFMono-Regular', Consolas, Menlo, monospace" font-size="10">RPC: system_chain · system_health · chain_getHeader · state_getStorage</text>
+      <text x="14" y="98" fill="#F59E0B" font-family="'SFMono-Regular', Consolas, Menlo, monospace" font-size="10">Runtime: node-subtensor v600 · Verified Live Telemetry</text>
+    </g>
+  </g>
+
+  <!-- Footer -->
+  <g transform="translate(36, 682)">
+    <rect x="0" y="0" width="1128" height="24" rx="6" fill="#090D16" stroke="#1E293B" stroke-width="1"/>
+    <text x="14" y="16" fill="#94A3B8" font-family="'SFMono-Regular', Consolas, Menlo, monospace" font-size="10.2">2026 Bittensor Global Hackathon (HackQuest) · Track 2: Tools &amp; Infrastructure · Zero pip / npm Dependencies · MIT License (2026 junkai liao)</text>
+  </g>
+</svg>

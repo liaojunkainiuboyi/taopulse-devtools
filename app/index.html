@@ -1,0 +1,683 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>TaoPulse — Bittensor dTAO, Yuma v3 &amp; Validator Pre-Flight Workbench</title>
+  <meta name="description" content="Interactive Bittensor developer workbench for Dynamic TAO (dTAO) AMM simulation, Yuma Consensus v3 &amp; Liquid Alpha analysis, 7-point set_weights pre-flight auditing, and live Subtensor RPC inspection." />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div class="bg-grid" aria-hidden="true"></div>
+
+  <!-- Top Live Subtensor Telemetry Bar -->
+  <header class="telemetry-bar">
+    <div class="telemetry-left">
+      <div class="brand">
+        <svg class="brand-logo" viewBox="0 0 36 36" width="32" height="32" fill="none" aria-hidden="true">
+          <rect x="2" y="2" width="32" height="32" rx="8" fill="#0B1320" stroke="#10F5A0" stroke-width="1.6"/>
+          <path d="M9 12.5H27M18 12.5V25.5" stroke="#10F5A0" stroke-width="2.4" stroke-linecap="round"/>
+          <path d="M11 22L14.5 18.5L18 22L21.5 16L25 22" stroke="#38BDF8" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+        <div class="brand-text">
+          <div class="brand-title">TAO<span class="accent">PULSE</span> <span class="brand-tag">v1.0</span></div>
+          <div class="brand-sub">Bittensor dTAO &amp; Yuma v3 Developer Workbench</div>
+        </div>
+      </div>
+
+      <div class="net-toggle" role="group" aria-label="Subtensor Network">
+        <button id="btn-net-finney" class="net-btn active" type="button" data-network="finney">
+          <span class="net-dot"></span>Finney Mainnet
+        </button>
+        <button id="btn-net-testnet" class="net-btn" type="button" data-network="testnet">
+          <span class="net-dot"></span>Testnet
+        </button>
+      </div>
+    </div>
+
+    <div class="telemetry-metrics">
+      <div class="tel-pill">
+        <span class="tel-label">BLOCK</span>
+        <span id="tel-block" class="tel-val mono">#9,772,992</span>
+      </div>
+      <div class="tel-pill">
+        <span class="tel-label">RUNTIME</span>
+        <span id="tel-runtime" class="tel-val mono">node-subtensor v600</span>
+      </div>
+      <div class="tel-pill">
+        <span class="tel-label">PEERS</span>
+        <span id="tel-peers" class="tel-val mono">42</span>
+      </div>
+      <div class="tel-pill">
+        <span class="tel-label">LATENCY</span>
+        <span id="tel-latency" class="tel-val mono">—</span>
+      </div>
+
+      <button id="btn-refresh-rpc" class="btn-icon-action" type="button" title="Query live Subtensor RPC endpoint">
+        <svg class="icon-refresh" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+          <polyline points="23 4 23 10 17 10"></polyline>
+          <path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"></path>
+        </svg>
+        <span>Refresh Live RPC</span>
+      </button>
+
+      <div id="tel-provenance" class="provenance-badge badge-connecting" title="Data source provenance">
+        <span class="prov-dot"></span>
+        <span id="tel-provenance-text">CONNECTING RPC…</span>
+      </div>
+    </div>
+  </header>
+
+  <!-- Primary 4-Tab Navigation Ribbon -->
+  <nav class="tab-nav" role="tablist" aria-label="TaoPulse Modules">
+    <button class="tab-btn active" type="button" role="tab" aria-selected="true" data-tab="tab-dtao">
+      <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <polyline points="22 12 18 12 15 21 9 3 6 12 2 12"></polyline>
+      </svg>
+      <span>dTAO AMM &amp; Buyback Lab</span>
+      <kbd>1</kbd>
+    </button>
+    <button class="tab-btn" type="button" role="tab" aria-selected="false" data-tab="tab-yuma">
+      <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <rect x="3" y="3" width="7" height="7"></rect>
+        <rect x="14" y="3" width="7" height="7"></rect>
+        <rect x="14" y="14" width="7" height="7"></rect>
+        <rect x="3" y="14" width="7" height="7"></rect>
+      </svg>
+      <span>Yuma v3 &amp; Liquid Alpha Lab</span>
+      <kbd>2</kbd>
+    </button>
+    <button class="tab-btn" type="button" role="tab" aria-selected="false" data-tab="tab-audit">
+      <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path>
+        <polyline points="9 12 11 14 15 10"></polyline>
+      </svg>
+      <span>Pre-Flight <code>set_weights</code> Auditor</span>
+      <kbd>3</kbd>
+    </button>
+    <button class="tab-btn" type="button" role="tab" aria-selected="false" data-tab="tab-scaffold">
+      <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <polyline points="4 17 10 11 4 5"></polyline>
+        <line x1="12" y1="19" x2="20" y2="19"></line>
+      </svg>
+      <span>Subnet Test Harness &amp; RPC Console</span>
+      <kbd>4</kbd>
+    </button>
+  </nav>
+
+  <!-- Main Workspace Container -->
+  <main class="workspace">
+
+    <!-- ===================================================================
+         TAB 1: dTAO AMM & BUYBACK LAB
+         =================================================================== -->
+    <section id="tab-dtao" class="tab-panel active" role="tabpanel">
+      <div class="preset-bar">
+        <div class="preset-group">
+          <span class="section-eyebrow">SUBNET PRESETS</span>
+          <button class="preset-btn active" type="button" data-dtao-preset="young_sn42">Young Subnet SN-42</button>
+          <button class="preset-btn" type="button" data-dtao-preset="mature_sn1">Mature High-Liquidity SN-1</button>
+          <button class="preset-btn preset-danger" type="button" data-dtao-preset="whale_dump">Whale Dump Stress Test</button>
+        </div>
+        <div id="dtao-preset-desc" class="preset-desc"></div>
+      </div>
+
+      <!-- 6-Card KPI Strip -->
+      <div class="kpi-grid kpi-grid-6">
+        <div class="kpi-card">
+          <div class="kpi-label">SPOT ALPHA PRICE</div>
+          <div id="kpi-spot-price" class="kpi-val mono">0.1500 τ/α</div>
+          <div id="kpi-pool-k" class="kpi-sub mono">k = 1.35M τ·α</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-label">TRADE SLIPPAGE</div>
+          <div id="kpi-slippage" class="kpi-val mono">11.81%</div>
+          <div id="kpi-impact" class="kpi-sub mono">Price Impact +28.4%</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-label">EXECUTION OUTPUT</div>
+          <div id="kpi-trade-out" class="kpi-val mono">+352.9 α</div>
+          <div id="kpi-exec-price" class="kpi-sub mono">Exec 0.1700 τ/α</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-label">SAFE DEPTH (2% / 5%)</div>
+          <div id="kpi-safe-depth" class="kpi-val mono">8.8 / 22.3 τ</div>
+          <div class="kpi-sub">Max clip before alert</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-label">AUTO-BUYBACK VOLUME</div>
+          <div id="kpi-buybacks" class="kpi-val mono accent-cyan">102.4 τ</div>
+          <div id="kpi-buyback-alpha" class="kpi-sub mono">610.2 α retired</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-label">HORIZON ALPHA PRICE</div>
+          <div id="kpi-end-price" class="kpi-val mono accent-emerald">0.1892 τ/α</div>
+          <div id="kpi-price-uplift" class="kpi-sub mono">+26.1% vs no-cap base</div>
+        </div>
+      </div>
+
+      <!-- Split Control Sidebar + Twin Live Canvas Charts -->
+      <div class="grid-dtao-main">
+        <aside class="panel controls-panel">
+          <div class="panel-header">
+            <h2 class="panel-title">dTAO Pool &amp; Emission Controls</h2>
+            <span class="chip mono">CPMM k = τ · α</span>
+          </div>
+
+          <div class="control-block">
+            <div class="control-row">
+              <label for="dtao-tao">SubnetTAO Reserve (τ)</label>
+              <span id="val-dtao-tao" class="control-readout mono">450 τ</span>
+            </div>
+            <input id="dtao-tao" type="range" min="100" max="25000" step="50" value="450" />
+          </div>
+
+          <div class="control-block">
+            <div class="control-row">
+              <label for="dtao-alpha">SubnetAlphaIn Reserve (α)</label>
+              <span id="val-dtao-alpha" class="control-readout mono">3,000 α</span>
+            </div>
+            <input id="dtao-alpha" type="range" min="500" max="40000" step="100" value="3000" />
+          </div>
+
+          <div class="control-block">
+            <div class="control-row">
+              <label>Order Direction</label>
+              <div class="seg-toggle">
+                <button id="btn-dir-stake" class="seg-btn active" type="button" data-dir="stake">Stake τ→α</button>
+                <button id="btn-dir-unstake" class="seg-btn" type="button" data-dir="unstake">Unstake α→τ</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="control-block">
+            <div class="control-row">
+              <label for="dtao-trade">Stake / Unstake Size (τ eq.)</label>
+              <span id="val-dtao-trade" class="control-readout mono">60 τ</span>
+            </div>
+            <input id="dtao-trade" type="range" min="5" max="1500" step="5" value="60" />
+          </div>
+
+          <div class="divider"></div>
+
+          <div class="control-block">
+            <div class="control-row">
+              <label for="dtao-root-cap">Root Proportion Cap</label>
+              <span id="val-dtao-root-cap" class="control-readout mono accent-emerald">20%</span>
+            </div>
+            <input id="dtao-root-cap" type="range" min="0" max="60" step="1" value="20" />
+            <div class="control-hint">Excess Root share above cap auto-buys Alpha via AMM.</div>
+          </div>
+
+          <div class="control-block">
+            <div class="control-row">
+              <label for="dtao-root-share">Natural Root Stake Share</label>
+              <span id="val-dtao-root-share" class="control-readout mono">48%</span>
+            </div>
+            <input id="dtao-root-share" type="range" min="10" max="75" step="1" value="48" />
+          </div>
+
+          <div class="control-grid-2">
+            <div class="control-block">
+              <div class="control-row">
+                <label for="dtao-emission">Emission / Tempo</label>
+                <span id="val-dtao-emission" class="control-readout mono">18 τ</span>
+              </div>
+              <input id="dtao-emission" type="range" min="2" max="100" step="1" value="18" />
+            </div>
+            <div class="control-block">
+              <div class="control-row">
+                <label for="dtao-tempos">Tempos (360 blk)</label>
+                <span id="val-dtao-tempos" class="control-readout mono">24 T</span>
+              </div>
+              <input id="dtao-tempos" type="range" min="6" max="60" step="1" value="24" />
+            </div>
+          </div>
+
+          <div class="divider"></div>
+
+          <div class="control-grid-2">
+            <div class="control-block">
+              <div class="control-row">
+                <label for="dtao-whale-tao">Whale Dump (τ)</label>
+                <span id="val-dtao-whale-tao" class="control-readout mono accent-crimson">0 τ</span>
+              </div>
+              <input id="dtao-whale-tao" type="range" min="0" max="1000" step="20" value="0" />
+            </div>
+            <div class="control-block">
+              <div class="control-row">
+                <label for="dtao-whale-tempo">Shock Tempo</label>
+                <span id="val-dtao-whale-tempo" class="control-readout mono">Off</span>
+              </div>
+              <input id="dtao-whale-tempo" type="range" min="0" max="30" step="1" value="0" />
+            </div>
+          </div>
+        </aside>
+
+        <div class="charts-column">
+          <div class="charts-grid-2">
+            <div class="panel chart-panel">
+              <div class="panel-header">
+                <div>
+                  <h3 class="panel-title">AMM Slippage &amp; Price Impact Curve</h3>
+                  <div class="panel-sub">Hover across trade sizes to inspect Stake vs Unstake execution depth</div>
+                </div>
+                <span id="slippage-badge" class="status-pill pill-pass">DEPTH OK</span>
+              </div>
+              <div class="canvas-wrap">
+                <canvas id="canvas-slippage"></canvas>
+              </div>
+            </div>
+
+            <div class="panel chart-panel">
+              <div class="panel-header">
+                <div>
+                  <h3 class="panel-title">Multi-Tempo Alpha Price &amp; Auto-Buyback Trajectory</h3>
+                  <div class="panel-sub">Price-neutral emission injection + Root Proportion Cap AMM buybacks</div>
+                </div>
+                <span id="buyback-badge" class="status-pill pill-cyan">BUYBACK ACTIVE</span>
+              </div>
+              <div class="canvas-wrap">
+                <canvas id="canvas-tempo"></canvas>
+              </div>
+            </div>
+          </div>
+
+          <div class="cli-bar">
+            <div class="cli-label">REPRODUCE VIA CLI</div>
+            <code id="dtao-cli-cmd" class="cli-code">python taopulse.py sim-amm --netuid 42 --tao 450 --alpha 3000 --stake 60</code>
+            <div class="cli-actions">
+              <button id="btn-copy-dtao-cli" class="btn-sm" type="button">Copy CLI</button>
+              <button id="btn-copy-dtao-json" class="btn-sm btn-ghost" type="button">Copy Telemetry JSON</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================================================================
+         TAB 2: YUMA CONSENSUS v3 & LIQUID ALPHA LAB
+         =================================================================== -->
+    <section id="tab-yuma" class="tab-panel" role="tabpanel">
+      <div class="preset-bar">
+        <div class="preset-group">
+          <span class="section-eyebrow">CONSENSUS SCENARIOS</span>
+          <button class="preset-btn active" type="button" data-yuma-preset="healthy">Healthy Diverse Subnet</button>
+          <button class="preset-btn preset-warn" type="button" data-yuma-preset="cartel_copy">Cartel Weight-Copying Attack</button>
+          <button class="preset-btn preset-danger" type="button" data-yuma-preset="outlier_clipping">Outlier Clipping Loss</button>
+        </div>
+        <div id="yuma-scenario-desc" class="preset-desc"></div>
+      </div>
+
+      <!-- Sliders + KPI Ribbon -->
+      <div class="yuma-top-grid">
+        <div class="panel yuma-sliders-panel">
+          <div class="slider-inline">
+            <div class="control-row">
+              <label for="yuma-kappa">Consensus κ Threshold</label>
+              <span id="val-yuma-kappa" class="control-readout mono accent-emerald">0.50</span>
+            </div>
+            <input id="yuma-kappa" type="range" min="0.20" max="0.85" step="0.01" value="0.50" />
+            <div class="control-hint">Weighted-median stake quantile (mainnet default 0.50)</div>
+          </div>
+          <div class="slider-inline">
+            <div class="control-row">
+              <label for="yuma-liquid-alpha">Liquid Alpha Strength (α)</label>
+              <span id="val-yuma-liquid-alpha" class="control-readout mono accent-cyan">0.65</span>
+            </div>
+            <input id="yuma-liquid-alpha" type="range" min="0.05" max="0.95" step="0.01" value="0.65" />
+            <div class="control-hint">Rewards early miner discovery &amp; penalizes lagged copiers</div>
+          </div>
+          <div class="slider-inline">
+            <div class="control-row">
+              <label for="yuma-bonds-penalty">Yuma v3 Clip Penalty (β)</label>
+              <span id="val-yuma-bonds-penalty" class="control-readout mono">0.90</span>
+            </div>
+            <input id="yuma-bonds-penalty" type="range" min="0.00" max="1.00" step="0.05" value="0.90" />
+            <div class="control-hint">Weight clipping penalty applied to validator bond updates</div>
+          </div>
+        </div>
+
+        <div class="kpi-grid kpi-grid-4">
+          <div class="kpi-card">
+            <div class="kpi-label">MEAN VTRUST</div>
+            <div id="kpi-yuma-vtrust" class="kpi-val mono">0.964</div>
+            <div class="kpi-sub">Surviving consensus weight</div>
+          </div>
+          <div class="kpi-card">
+            <div class="kpi-label">AVG CLIPPING LOSS</div>
+            <div id="kpi-yuma-cliploss" class="kpi-val mono">3.6%</div>
+            <div class="kpi-sub">Wasted above κ-median</div>
+          </div>
+          <div class="kpi-card">
+            <div class="kpi-label">CARTEL FLAGS (cos≥0.985)</div>
+            <div id="kpi-yuma-cartel" class="kpi-val mono">0 pairs</div>
+            <div class="kpi-sub">Pairwise weight cloning</div>
+          </div>
+          <div class="kpi-card">
+            <div class="kpi-label">INCENTIVE GINI</div>
+            <div id="kpi-yuma-gini" class="kpi-val mono">0.342</div>
+            <div class="kpi-sub">Miner reward dispersion</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Main Heatmap + Breakdown Tables -->
+      <div class="grid-yuma-main">
+        <div class="panel heatmap-panel">
+          <div class="panel-header">
+            <div>
+              <h3 class="panel-title">Validator × Miner Yuma Consensus Matrix</h3>
+              <div class="panel-sub">Hover any cell to inspect exact κ-clipping threshold &amp; Liquid Alpha EMA bond capture</div>
+            </div>
+            <div class="seg-toggle">
+              <button class="seg-btn active" type="button" data-hm-mode="weights">Weights W<sub>ij</sub></button>
+              <button class="seg-btn" type="button" data-hm-mode="clipped">Clipped W̄<sub>ij</sub></button>
+              <button class="seg-btn" type="button" data-hm-mode="bonds">Liquid Bonds B<sub>ij</sub></button>
+              <button class="seg-btn" type="button" data-hm-mode="clipLoss">Clip Loss</button>
+            </div>
+          </div>
+
+          <div class="canvas-wrap canvas-wrap-heatmap">
+            <canvas id="canvas-yuma-heatmap"></canvas>
+          </div>
+
+          <div id="yuma-cell-inspector" class="inspector-strip mono">
+            Hover over a Validator × Miner tile above to inspect raw weight, consensus threshold C<sub>j</sub>, clipping delta, and Liquid Alpha bond share.
+          </div>
+
+          <div id="yuma-cartel-alerts" class="alert-box hidden"></div>
+        </div>
+
+        <div class="tables-column">
+          <div class="panel table-panel">
+            <div class="panel-header">
+              <h3 class="panel-title">Validator Dividends &amp; Yield Efficiency</h3>
+              <span class="chip mono">D<sub>i</sub> = Σ B<sub>ij</sub>·I<sub>j</sub></span>
+            </div>
+            <div class="table-scroll">
+              <table class="data-table">
+                <thead>
+                  <tr>
+                    <th>Validator</th>
+                    <th class="num">Stake</th>
+                    <th class="num">VTrust</th>
+                    <th class="num">Clip Loss</th>
+                    <th class="num">Dividend</th>
+                    <th class="num">Eff (D/S)</th>
+                    <th>Status</th>
+                  </tr>
+                </thead>
+                <tbody id="tbody-yuma-validators"></tbody>
+              </table>
+            </div>
+          </div>
+
+          <div class="panel table-panel">
+            <div class="panel-header">
+              <h3 class="panel-title">Miner Incentives &amp; Consensus Thresholds</h3>
+              <span class="chip mono">I<sub>j</sub> = norm(Σ S<sub>i</sub>·W̄<sub>ij</sub>)</span>
+            </div>
+            <div class="table-scroll">
+              <table class="data-table">
+                <thead>
+                  <tr>
+                    <th>Miner</th>
+                    <th class="num">Consensus C<sub>j</sub></th>
+                    <th class="num">Incentive I<sub>j</sub></th>
+                    <th>Dominant Bond Holder</th>
+                  </tr>
+                </thead>
+                <tbody id="tbody-yuma-miners"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================================================================
+         TAB 3: PRE-FLIGHT SET_WEIGHTS AUDITOR
+         =================================================================== -->
+    <section id="tab-audit" class="tab-panel" role="tabpanel">
+      <div class="preset-bar">
+        <div class="preset-group">
+          <span class="section-eyebrow">PAYLOAD PRESETS</span>
+          <button class="preset-btn active" type="button" data-audit-preset="healthy_prod">Healthy Production (PASS)</button>
+          <button class="preset-btn preset-warn" type="button" data-audit-preset="clipping_warn">Clipping &amp; Gini Risk (WARN)</button>
+          <button class="preset-btn preset-danger" type="button" data-audit-preset="cartel_fail">Cartel Clone + Rate Limit (FAIL)</button>
+          <button class="preset-btn preset-danger" type="button" data-audit-preset="revert_invalid">Min-Weights + Stale Tempo (FAIL)</button>
+        </div>
+        <div class="preset-desc">Validate validator <code>set_weights</code> extrinsics locally before broadcasting on-chain to prevent reverts, VTrust slash &amp; bond loss.</div>
+      </div>
+
+      <div class="grid-audit-main">
+        <!-- Left: JSON Editor + Action Bar -->
+        <div class="panel editor-panel">
+          <div class="panel-header">
+            <div>
+              <h3 class="panel-title">Proposed <code>set_weights</code> Payload (JSON)</h3>
+              <div class="panel-sub">Edit weights, hyperparams, or consensus reference and run audit</div>
+            </div>
+            <div class="btn-row">
+              <button id="btn-sync-live-block" class="btn-sm btn-ghost" type="button" title="Inject latest Subtensor block into current_block">Sync Live Block</button>
+              <button id="btn-format-audit-json" class="btn-sm btn-ghost" type="button">Format JSON</button>
+            </div>
+          </div>
+
+          <textarea id="audit-json-input" class="code-editor mono" spellcheck="false" aria-label="Validator weights JSON payload"></textarea>
+          <div id="audit-json-error" class="error-banner hidden"></div>
+
+          <div class="editor-footer">
+            <button id="btn-run-audit" class="btn-primary" type="button">
+              <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path>
+                <polyline points="9 12 11 14 15 10"></polyline>
+              </svg>
+              <span>Run 7-Point Bittensor Audit</span>
+            </button>
+            <button id="btn-download-audit-json" class="btn-sm btn-ghost" type="button">Download Payload JSON</button>
+          </div>
+        </div>
+
+        <!-- Right: Gauge + 7 Diagnostic Cards + CLI Command -->
+        <div class="audit-results-column">
+          <div class="audit-hero-row">
+            <div class="panel gauge-panel">
+              <canvas id="canvas-health-gauge"></canvas>
+            </div>
+
+            <div class="panel audit-summary-panel">
+              <div class="panel-header">
+                <h3 class="panel-title">Pre-Flight Telemetry Summary</h3>
+                <span id="audit-netuid-chip" class="chip mono">SN-42</span>
+              </div>
+              <div class="audit-counts">
+                <div class="count-box count-pass">
+                  <span id="audit-pass-count" class="count-num mono">7</span>
+                  <span class="count-lbl">PASS</span>
+                </div>
+                <div class="count-box count-warn">
+                  <span id="audit-warn-count" class="count-num mono">0</span>
+                  <span class="count-lbl">WARN</span>
+                </div>
+                <div class="count-box count-fail">
+                  <span id="audit-fail-count" class="count-num mono">0</span>
+                  <span class="count-lbl">FAIL</span>
+                </div>
+              </div>
+              <div class="audit-mini-grid">
+                <div class="mini-stat">
+                  <span class="mini-lbl">Clip Loss</span>
+                  <span id="audit-m-clip" class="mini-val mono">0.0%</span>
+                </div>
+                <div class="mini-stat">
+                  <span class="mini-lbl">Max Peer Cos</span>
+                  <span id="audit-m-cos" class="mini-val mono">0.9412</span>
+                </div>
+                <div class="mini-stat">
+                  <span class="mini-lbl">Gini / Neff</span>
+                  <span id="audit-m-gini" class="mini-val mono">0.34 · 6.2</span>
+                </div>
+                <div class="mini-stat">
+                  <span class="mini-lbl">Cadence</span>
+                  <span id="audit-m-blk" class="mini-val mono">252 blk</span>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div id="audit-checks-grid" class="checks-grid"></div>
+
+          <div class="cli-bar">
+            <div class="cli-label">TAOPULSE CLI COMMAND</div>
+            <code id="audit-cli-cmd" class="cli-code">python taopulse.py audit-weights --file weights_sn42.json --fail-under 80</code>
+            <div class="cli-actions">
+              <button id="btn-copy-audit-cli" class="btn-sm" type="button">Copy CLI</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================================================================
+         TAB 4: SUBNET TEST HARNESS & LIVE RPC CONSOLE
+         =================================================================== -->
+    <section id="tab-scaffold" class="tab-panel" role="tabpanel">
+      <div class="grid-scaffold-main">
+        <!-- Left: Pytest Scaffold Generator -->
+        <div class="panel scaffold-panel">
+          <div class="panel-header">
+            <div>
+              <h3 class="panel-title">Subnet <code>pytest</code> Regression Harness Generator</h3>
+              <div class="panel-sub">Generate a standalone, CI-ready Bittensor subnet test suite tuned to your hyperparameters</div>
+            </div>
+            <span id="scaf-filename" class="chip mono accent-emerald">test_subnet_sn42.py</span>
+          </div>
+
+          <div class="scaffold-form-grid">
+            <div class="field">
+              <label for="scaf-netuid">Subnet NetUID</label>
+              <input id="scaf-netuid" class="text-input mono" type="number" min="1" max="128" value="42" />
+            </div>
+            <div class="field">
+              <label for="scaf-name">Subnet Label</label>
+              <input id="scaf-name" class="text-input" type="text" value="SN-42 Alpha Compute" />
+            </div>
+            <div class="field">
+              <label for="scaf-tempo">Tempo (Blocks)</label>
+              <input id="scaf-tempo" class="text-input mono" type="number" min="36" max="1440" step="10" value="360" />
+            </div>
+            <div class="field">
+              <label for="scaf-kappa">Consensus κ</label>
+              <input id="scaf-kappa" class="text-input mono" type="number" min="0.10" max="0.90" step="0.05" value="0.50" />
+            </div>
+            <div class="field">
+              <label for="scaf-min-weights">Min Allowed UIDs</label>
+              <input id="scaf-min-weights" class="text-input mono" type="number" min="1" max="64" value="4" />
+            </div>
+            <div class="field">
+              <label for="scaf-max-weight">Max Weight Limit</label>
+              <input id="scaf-max-weight" class="text-input mono" type="number" min="0.10" max="1.00" step="0.05" value="0.40" />
+            </div>
+            <div class="field">
+              <label for="scaf-root-cap">Root Prop Cap</label>
+              <input id="scaf-root-cap" class="text-input mono" type="number" min="0.00" max="0.80" step="0.05" value="0.20" />
+            </div>
+            <div class="field">
+              <label for="scaf-slippage-max">Max Allowed Slippage %</label>
+              <input id="scaf-slippage-max" class="text-input mono" type="number" min="0.5" max="25.0" step="0.5" value="5.0" />
+            </div>
+          </div>
+
+          <div class="checkbox-row">
+            <label class="chk-pill"><input id="scaf-chk-dtao" type="checkbox" checked /> dTAO AMM Invariant</label>
+            <label class="chk-pill"><input id="scaf-chk-yuma" type="checkbox" checked /> Yuma v3 Clipping &amp; Bonds</label>
+            <label class="chk-pill"><input id="scaf-chk-audit" type="checkbox" checked /> 7-Point Weight Audit</label>
+            <label class="chk-pill"><input id="scaf-chk-buyback" type="checkbox" checked /> Root Cap Buyback Uplift</label>
+          </div>
+
+          <div class="code-toolbar">
+            <span class="mono muted-sm">Standalone pytest · Zero network dependency · Runs via <code>pytest -v</code></span>
+            <div class="btn-row">
+              <button id="btn-copy-scaffold" class="btn-sm" type="button">Copy Python Code</button>
+              <button id="btn-download-scaffold" class="btn-primary btn-sm-primary" type="button">Download .py Harness</button>
+            </div>
+          </div>
+
+          <pre id="scaf-code-preview" class="code-preview mono"></pre>
+
+          <div class="cli-bar cli-bar-compact">
+            <div class="cli-label">CLI GENERATOR</div>
+            <code id="scaf-cli-cmd" class="cli-code">python taopulse.py scaffold --netuid 42 --out ./subnet_tests_sn42 --network finney</code>
+            <button id="btn-copy-scaf-cli" class="btn-sm" type="button">Copy</button>
+          </div>
+        </div>
+
+        <!-- Right: Raw Subtensor JSON-RPC Tester -->
+        <div class="panel rpc-panel">
+          <div class="panel-header">
+            <div>
+              <h3 class="panel-title">Subtensor JSON-RPC Console</h3>
+              <div id="rpc-endpoint-display" class="panel-sub mono">wss://entrypoint-finney.opentensor.ai:443</div>
+            </div>
+            <span id="rpc-source-pill" class="chip mono">READY</span>
+          </div>
+
+          <div class="rpc-methods">
+            <button class="method-pill active" type="button" data-rpc-method="chain_getHeader">chain_getHeader</button>
+            <button class="method-pill" type="button" data-rpc-method="state_getRuntimeVersion">state_getRuntimeVersion</button>
+            <button class="method-pill" type="button" data-rpc-method="system_health">system_health</button>
+            <button class="method-pill" type="button" data-rpc-method="system_chain">system_chain</button>
+            <button class="method-pill" type="button" data-rpc-method="system_version">system_version</button>
+            <button class="method-pill" type="button" data-rpc-method="chain_getFinalizedHead">chain_getFinalizedHead</button>
+          </div>
+
+          <div class="rpc-input-grid">
+            <div class="field">
+              <label for="rpc-method-input">JSON-RPC Method</label>
+              <input id="rpc-method-input" class="text-input mono" type="text" value="chain_getHeader" />
+            </div>
+            <div class="field">
+              <label for="rpc-params-input">Params (JSON Array)</label>
+              <input id="rpc-params-input" class="text-input mono" type="text" value="[]" />
+            </div>
+          </div>
+
+          <div class="rpc-action-row">
+            <button id="btn-exec-rpc" class="btn-primary" type="button">Execute Subtensor RPC Call</button>
+            <button id="btn-copy-rpc-curl" class="btn-sm btn-ghost" type="button">Copy cURL</button>
+            <button id="btn-copy-rpc-resp" class="btn-sm btn-ghost" type="button">Copy JSON</button>
+          </div>
+
+          <div id="rpc-decoded-summary" class="rpc-summary mono">
+            Select a Substrate RPC method and execute against live Finney / Testnet Subtensor nodes.
+          </div>
+
+          <pre id="rpc-response-output" class="code-preview rpc-output mono"></pre>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Subtle Status Footer -->
+  <footer class="app-footer">
+    <div class="footer-left">
+      <span class="accent mono">TAOPULSE</span> · Bittensor Global Hackathon 2026 (Track 2: Developer Tools &amp; Infrastructure) · Zero-Build Standalone Workbench
+    </div>
+    <div class="footer-right mono">
+      Finney &amp; Testnet WSS/HTTPS JSON-RPC · Exact CPMM dTAO + Yuma v3 Liquid Alpha Math
+    </div>
+  </footer>
+
+  <!-- Toast Notification -->
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+  <!-- Zero-build-step local scripts (works via GitHub Pages HTTPS or file://) -->
+  <script src="js/dtao-sim.js"></script>
+  <script src="js/yuma-sim.js"></script>
+  <script src="js/subtensor-live.js"></script>
+  <script src="js/charts.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>

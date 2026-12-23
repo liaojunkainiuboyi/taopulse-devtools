@@ -5,105 +5,78 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>TaoPulse — Bittensor dTAO, Yuma v3 &amp; Validator Pre-Flight Workbench</title>
   <meta name="description" content="Interactive Bittensor developer workbench for Dynamic TAO (dTAO) AMM simulation, Yuma Consensus v3 &amp; Liquid Alpha analysis, 7-point set_weights pre-flight auditing, and live Subtensor RPC inspection." />
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32' fill='none'%3E%3Crect width='32' height='32' rx='2' fill='%230A0B0E'/%3E%3Crect x='1' y='1' width='30' height='30' rx='1' stroke='%23222631' stroke-width='2'/%3E%3Cpath d='M8 10H24M16 10V23' stroke='%23F4F4F5' stroke-width='2.4' stroke-linecap='square'/%3E%3Cpath d='M8 20H12L14 16L18 22L20 18H24' stroke='%2310B981' stroke-width='1.8' stroke-linecap='square' stroke-linejoin='miter'/%3E%3C/svg%3E" />
   <link rel="stylesheet" href="styles.css" />
 </head>
 <body>
-  <div class="bg-grid" aria-hidden="true"></div>
-
-  <!-- Top Live Subtensor Telemetry Bar -->
+  <!-- Unified Single-Row Top Infrastructure Header (<= 54px) -->
   <header class="telemetry-bar">
-    <div class="telemetry-left">
+    <div class="header-left">
       <div class="brand">
-        <svg class="brand-logo" viewBox="0 0 36 36" width="32" height="32" fill="none" aria-hidden="true">
-          <rect x="2" y="2" width="32" height="32" rx="8" fill="#0B1320" stroke="#10F5A0" stroke-width="1.6"/>
-          <path d="M9 12.5H27M18 12.5V25.5" stroke="#10F5A0" stroke-width="2.4" stroke-linecap="round"/>
-          <path d="M11 22L14.5 18.5L18 22L21.5 16L25 22" stroke="#38BDF8" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+        <svg class="brand-logo" viewBox="0 0 28 28" width="22" height="22" fill="none" aria-hidden="true">
+          <rect x="1" y="1" width="26" height="26" rx="2" fill="#111318" stroke="#2C3240" stroke-width="1.4"/>
+          <path d="M7 9H21M14 9V20" stroke="#F4F4F5" stroke-width="2" stroke-linecap="square"/>
+          <path d="M7 18.5H10.5L12.5 14.5L15.5 20.5L17.5 17H21" stroke="#10B981" stroke-width="1.6" stroke-linecap="square" stroke-linejoin="miter"/>
         </svg>
-        <div class="brand-text">
-          <div class="brand-title">TAO<span class="accent">PULSE</span> <span class="brand-tag">v1.0</span></div>
-          <div class="brand-sub">Bittensor dTAO &amp; Yuma v3 Developer Workbench</div>
-        </div>
+        <span class="brand-title">TaoPulse</span>
       </div>
 
-      <div class="net-toggle" role="group" aria-label="Subtensor Network">
-        <button id="btn-net-finney" class="net-btn active" type="button" data-network="finney">
-          <span class="net-dot"></span>Finney Mainnet
+      <span class="hdr-sep" aria-hidden="true"></span>
+
+      <nav class="tab-nav" role="tablist" aria-label="TaoPulse Modules">
+        <button class="tab-btn active" type="button" role="tab" aria-selected="true" data-tab="tab-dtao">
+          <span>dTAO AMM</span>
+          <kbd>1</kbd>
         </button>
-        <button id="btn-net-testnet" class="net-btn" type="button" data-network="testnet">
-          <span class="net-dot"></span>Testnet
+        <button class="tab-btn" type="button" role="tab" aria-selected="false" data-tab="tab-yuma">
+          <span>Yuma v3 &amp; Bonds</span>
+          <kbd>2</kbd>
         </button>
-      </div>
+        <button class="tab-btn" type="button" role="tab" aria-selected="false" data-tab="tab-audit">
+          <span>Weight Auditor</span>
+          <kbd>3</kbd>
+        </button>
+        <button class="tab-btn" type="button" role="tab" aria-selected="false" data-tab="tab-scaffold">
+          <span>Scaffold &amp; RPC</span>
+          <kbd>4</kbd>
+        </button>
+      </nav>
     </div>
 
     <div class="telemetry-metrics">
-      <div class="tel-pill">
-        <span class="tel-label">BLOCK</span>
-        <span id="tel-block" class="tel-val mono">#9,773,176</span>
-      </div>
-      <div class="tel-pill">
-        <span class="tel-label">RUNTIME</span>
-        <span id="tel-runtime" class="tel-val mono">node-subtensor v600</span>
-      </div>
-      <div class="tel-pill">
-        <span class="tel-label">PEERS</span>
-        <span id="tel-peers" class="tel-val mono">132</span>
-      </div>
-      <div class="tel-pill">
-        <span class="tel-label">LATENCY</span>
-        <span id="tel-latency" class="tel-val mono">—</span>
+      <div class="net-toggle" role="group" aria-label="Subtensor Network">
+        <button id="btn-net-finney" class="net-btn active" type="button" data-network="finney">Finney</button>
+        <span class="net-slash" aria-hidden="true">/</span>
+        <button id="btn-net-testnet" class="net-btn" type="button" data-network="testnet">Testnet</button>
       </div>
 
-      <button id="btn-refresh-rpc" class="btn-icon-action" type="button" title="Query live Subtensor RPC endpoint">
-        <svg class="icon-refresh" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+      <span class="hdr-sep" aria-hidden="true"></span>
+
+      <div class="tel-stream mono">
+        <span class="tel-item"><span class="tel-label">BLK</span> <span id="tel-block" class="tel-val">#9,773,176</span></span>
+        <span class="tel-dot-sep" aria-hidden="true">·</span>
+        <span class="tel-item tel-hide-md"><span id="tel-runtime" class="tel-val">node-subtensor v600</span></span>
+        <span class="tel-dot-sep tel-hide-md" aria-hidden="true">·</span>
+        <span class="tel-item tel-hide-lg"><span id="tel-peers" class="tel-val">132</span> <span class="tel-label">PEERS</span></span>
+        <span class="tel-dot-sep tel-hide-lg" aria-hidden="true">·</span>
+        <span class="tel-item"><span id="tel-latency" class="tel-val">—</span></span>
+      </div>
+
+      <button id="btn-refresh-rpc" class="btn-icon-action" type="button" title="Query live Subtensor RPC endpoint" aria-label="Refresh Live Subtensor RPC">
+        <svg class="icon-refresh" viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="square" stroke-linejoin="miter">
           <polyline points="23 4 23 10 17 10"></polyline>
           <path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"></path>
         </svg>
-        <span>Refresh Live RPC</span>
       </button>
 
+      <span class="hdr-sep" aria-hidden="true"></span>
+
       <div id="tel-provenance" class="provenance-badge badge-connecting" title="Data source provenance">
-        <span class="prov-dot"></span>
-        <span id="tel-provenance-text">CONNECTING RPC…</span>
+        <span class="prov-dot" aria-hidden="true"></span>
+        <span id="tel-provenance-text">FINNEY RPC · SYNC</span>
       </div>
     </div>
   </header>
-
-  <!-- Primary 4-Tab Navigation Ribbon -->
-  <nav class="tab-nav" role="tablist" aria-label="TaoPulse Modules">
-    <button class="tab-btn active" type="button" role="tab" aria-selected="true" data-tab="tab-dtao">
-      <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-        <polyline points="22 12 18 12 15 21 9 3 6 12 2 12"></polyline>
-      </svg>
-      <span>dTAO AMM &amp; Buyback Lab</span>
-      <kbd>1</kbd>
-    </button>
-    <button class="tab-btn" type="button" role="tab" aria-selected="false" data-tab="tab-yuma">
-      <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-        <rect x="3" y="3" width="7" height="7"></rect>
-        <rect x="14" y="3" width="7" height="7"></rect>
-        <rect x="14" y="14" width="7" height="7"></rect>
-        <rect x="3" y="14" width="7" height="7"></rect>
-      </svg>
-      <span>Yuma v3 &amp; Liquid Alpha Lab</span>
-      <kbd>2</kbd>
-    </button>
-    <button class="tab-btn" type="button" role="tab" aria-selected="false" data-tab="tab-audit">
-      <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-        <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path>
-        <polyline points="9 12 11 14 15 10"></polyline>
-      </svg>
-      <span>Pre-Flight <code>set_weights</code> Auditor</span>
-      <kbd>3</kbd>
-    </button>
-    <button class="tab-btn" type="button" role="tab" aria-selected="false" data-tab="tab-scaffold">
-      <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-        <polyline points="4 17 10 11 4 5"></polyline>
-        <line x1="12" y1="19" x2="20" y2="19"></line>
-      </svg>
-      <span>Subnet Test Harness &amp; RPC Console</span>
-      <kbd>4</kbd>
-    </button>
-  </nav>
 
   <!-- Main Workspace Container -->
   <main class="workspace">
@@ -122,7 +95,7 @@
         <div id="dtao-preset-desc" class="preset-desc"></div>
       </div>
 
-      <!-- 6-Card KPI Strip -->
+      <!-- Unified 6-Column Hairline KPI Ticker Bar -->
       <div class="kpi-grid kpi-grid-6">
         <div class="kpi-card">
           <div class="kpi-label">SPOT ALPHA PRICE</div>
@@ -156,7 +129,7 @@
         </div>
       </div>
 
-      <!-- Split Control Sidebar + Twin Live Canvas Charts -->
+      <!-- Split Control Sidebar + Twin Live Canvas Charts + Price Impact Table -->
       <div class="grid-dtao-main">
         <aside class="panel controls-panel">
           <div class="panel-header">
@@ -206,7 +179,7 @@
               <span id="val-dtao-root-cap" class="control-readout mono accent-emerald">20%</span>
             </div>
             <input id="dtao-root-cap" type="range" min="0" max="60" step="1" value="20" />
-            <div class="control-hint">Excess Root share above cap auto-buys Alpha via AMM.</div>
+            <div class="control-hint">Excess Root share above cap routes into automated AMM Alpha buybacks.</div>
           </div>
 
           <div class="control-block">
@@ -260,7 +233,7 @@
               <div class="panel-header">
                 <div>
                   <h3 class="panel-title">AMM Slippage &amp; Price Impact Curve</h3>
-                  <div class="panel-sub">Hover across trade sizes to inspect Stake vs Unstake execution depth</div>
+                  <div class="panel-sub">Hover trade sizes to inspect Stake vs Unstake execution depth</div>
                 </div>
                 <span id="slippage-badge" class="status-pill pill-pass">DEPTH OK</span>
               </div>
@@ -283,12 +256,37 @@
             </div>
           </div>
 
+          <div class="panel table-panel">
+            <div class="panel-header panel-header-tight">
+              <div>
+                <h3 class="panel-title">AMM Order Depth &amp; Price Impact Ladder</h3>
+              </div>
+              <span class="chip mono">5 bps subtensor fee · tabular execution schedule</span>
+            </div>
+            <div class="table-scroll">
+              <table class="data-table">
+                <thead>
+                  <tr>
+                    <th>CLIP TIER</th>
+                    <th class="num">ORDER SIZE (τ eq.)</th>
+                    <th class="num">STAKE OUTPUT (α)</th>
+                    <th class="num">STAKE SLIPPAGE</th>
+                    <th class="num">UNSTAKE OUTPUT (τ)</th>
+                    <th class="num">UNSTAKE SLIPPAGE</th>
+                    <th class="num">POST-STAKE SPOT</th>
+                  </tr>
+                </thead>
+                <tbody id="tbody-dtao-ladder"></tbody>
+              </table>
+            </div>
+          </div>
+
           <div class="cli-bar">
-            <div class="cli-label">REPRODUCE VIA CLI</div>
+            <div class="cli-label">REPRODUCE CLI</div>
             <code id="dtao-cli-cmd" class="cli-code">python taopulse.py sim-amm --netuid 42 --tao 450 --alpha 3000 --stake 60</code>
             <div class="cli-actions">
               <button id="btn-copy-dtao-cli" class="btn-sm" type="button">Copy CLI</button>
-              <button id="btn-copy-dtao-json" class="btn-sm btn-ghost" type="button">Copy Telemetry JSON</button>
+              <button id="btn-copy-dtao-json" class="btn-sm btn-ghost" type="button">Copy JSON</button>
             </div>
           </div>
         </div>
@@ -309,7 +307,7 @@
         <div id="yuma-scenario-desc" class="preset-desc"></div>
       </div>
 
-      <!-- Sliders + KPI Ribbon -->
+      <!-- Sliders + Unified KPI Ribbon -->
       <div class="yuma-top-grid">
         <div class="panel yuma-sliders-panel">
           <div class="slider-inline">
@@ -399,13 +397,13 @@
               <table class="data-table">
                 <thead>
                   <tr>
-                    <th>Validator</th>
-                    <th class="num">Stake</th>
-                    <th class="num">VTrust</th>
-                    <th class="num">Clip Loss</th>
-                    <th class="num">Dividend</th>
-                    <th class="num">Eff (D/S)</th>
-                    <th>Status</th>
+                    <th>VALIDATOR</th>
+                    <th class="num">STAKE</th>
+                    <th class="num">VTRUST</th>
+                    <th class="num">CLIP LOSS</th>
+                    <th class="num">DIVIDEND</th>
+                    <th class="num">EFF (D/S)</th>
+                    <th>STATUS</th>
                   </tr>
                 </thead>
                 <tbody id="tbody-yuma-validators"></tbody>
@@ -422,10 +420,10 @@
               <table class="data-table">
                 <thead>
                   <tr>
-                    <th>Miner</th>
-                    <th class="num">Consensus C<sub>j</sub></th>
-                    <th class="num">Incentive I<sub>j</sub></th>
-                    <th>Dominant Bond Holder</th>
+                    <th>MINER</th>
+                    <th class="num">CONSENSUS C<sub>j</sub></th>
+                    <th class="num">INCENTIVE I<sub>j</sub></th>
+                    <th>DOMINANT BOND HOLDER</th>
                   </tr>
                 </thead>
                 <tbody id="tbody-yuma-miners"></tbody>
@@ -470,7 +468,7 @@
 
           <div class="editor-footer">
             <button id="btn-run-audit" class="btn-primary" type="button">
-              <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+              <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="square" stroke-linejoin="miter">
                 <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path>
                 <polyline points="9 12 11 14 15 10"></polyline>
               </svg>
@@ -530,7 +528,7 @@
           <div id="audit-checks-grid" class="checks-grid"></div>
 
           <div class="cli-bar">
-            <div class="cli-label">TAOPULSE CLI COMMAND</div>
+            <div class="cli-label">TAOPULSE CLI</div>
             <code id="audit-cli-cmd" class="cli-code">python taopulse.py audit-weights --file weights_sn42.json --fail-under 80</code>
             <div class="cli-actions">
               <button id="btn-copy-audit-cli" class="btn-sm" type="button">Copy CLI</button>
@@ -600,7 +598,7 @@
           <div class="code-toolbar">
             <span class="mono muted-sm">Standalone pytest · Zero network dependency · Runs via <code>pytest -v</code></span>
             <div class="btn-row">
-              <button id="btn-copy-scaffold" class="btn-sm" type="button">Copy Python Code</button>
+              <button id="btn-copy-scaffold" class="btn-sm btn-ghost" type="button">Copy Python Code</button>
               <button id="btn-download-scaffold" class="btn-primary btn-sm-primary" type="button">Download .py Harness</button>
             </div>
           </div>
@@ -660,20 +658,20 @@
     </section>
   </main>
 
-  <!-- Subtle Status Footer -->
+  <!-- Minimal Status Footer -->
   <footer class="app-footer">
-    <div class="footer-left">
-      <span class="accent mono">TAOPULSE</span> · Bittensor Global Hackathon 2026 (Track 2: Developer Tools &amp; Infrastructure) · Zero-Build Standalone Workbench
+    <div class="footer-left mono">
+      <span class="footer-brand">TaoPulse</span> · Bittensor Subnet Infrastructure Workbench · Track 2 Developer Tools
     </div>
     <div class="footer-right mono">
-      Finney &amp; Testnet WSS/HTTPS JSON-RPC · Exact CPMM dTAO + Yuma v3 Liquid Alpha Math
+      Finney &amp; Testnet WSS/HTTPS JSON-RPC · CPMM dTAO · Yuma Consensus v3 &amp; Liquid Alpha
     </div>
   </footer>
 
   <!-- Toast Notification -->
   <div id="toast" class="toast" role="status" aria-live="polite"></div>
 
-  <!-- Zero-build-step local scripts (works via GitHub Pages HTTPS or file://) -->
+  <!-- Zero-build-step local scripts -->
   <script src="js/dtao-sim.js"></script>
   <script src="js/yuma-sim.js"></script>
   <script src="js/subtensor-live.js"></script>

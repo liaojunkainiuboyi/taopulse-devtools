@@ -110,21 +110,21 @@
     $('tel-peers').textContent = tel.peers !== null ? String(tel.peers) : '—';
     $('tel-latency').textContent = tel.latencyMs !== null ? `${tel.latencyMs} ms` : 'SNAPSHOT';
 
+    const net = Subtensor.getNetwork(state.network);
     const badge = $('tel-provenance');
     const badgeText = $('tel-provenance-text');
     badge.classList.remove('badge-live', 'badge-snapshot', 'badge-connecting');
 
     if (tel.isLive) {
       badge.classList.add('badge-live');
-      badgeText.textContent = 'LIVE SUBTENSOR RPC';
+      badgeText.textContent = `${net.shortLabel} RPC · LIVE`;
       badge.title = `Connected live via ${tel.transport} to ${tel.endpoint} (${tel.latencyMs} ms)`;
     } else {
       badge.classList.add('badge-snapshot');
-      badgeText.textContent = 'VERIFIED SNAPSHOT';
+      badgeText.textContent = `${net.shortLabel} · SNAPSHOT`;
       badge.title = `Live RPC unreachable (${tel.error || 'offline'}). Displaying verified Subtensor snapshot for ${tel.networkLabel}.`;
     }
 
-    const net = Subtensor.getNetwork(state.network);
     $('rpc-endpoint-display').textContent = `${net.wsUrl}  (${net.label})`;
   }
 
@@ -132,11 +132,12 @@
     const btn = $('btn-refresh-rpc');
     const badge = $('tel-provenance');
     const badgeText = $('tel-provenance-text');
+    const net = Subtensor.getNetwork(state.network);
 
     btn.classList.add('loading');
     badge.classList.remove('badge-live', 'badge-snapshot');
     badge.classList.add('badge-connecting');
-    badgeText.textContent = 'QUERYING RPC…';
+    badgeText.textContent = `${net.shortLabel} RPC · SYNC`;
 
     const tel = await Subtensor.fetchTelemetry(state.network, 5500);
     btn.classList.remove('loading');
@@ -283,7 +284,54 @@
     }
 
     $('dtao-cli-cmd').textContent = Dtao.buildCliCommand(d);
+    renderDtaoLadder(d);
     renderDtaoCharts();
+  }
+
+  function renderDtaoLadder(d) {
+    const tbody = $('tbody-dtao-ladder');
+    if (!tbody) return;
+    const spot = Dtao.spotPrice(d.subnetTao, d.subnetAlphaIn);
+    const tiers = [
+      { label: '1.0% Pool', frac: 0.01 },
+      { label: '2.5% Pool', frac: 0.025 },
+      { label: '5.0% Pool', frac: 0.05 },
+      { label: '10.0% Pool', frac: 0.10 },
+      { label: '25.0% Pool', frac: 0.25 }
+    ];
+
+    let closestIdx = 0;
+    let minDiff = Infinity;
+    tiers.forEach((t, idx) => {
+      const diff = Math.abs(d.subnetTao * t.frac - d.tradeSizeTao);
+      if (diff < minDiff) {
+        minDiff = diff;
+        closestIdx = idx;
+      }
+    });
+
+    tbody.innerHTML = tiers
+      .map((t, idx) => {
+        const sizeTao = d.subnetTao * t.frac;
+        const st = Dtao.simulateStake(d.subnetTao, d.subnetAlphaIn, sizeTao, d.swapFeeBps);
+        const alphaEq = spot > 0 ? sizeTao / spot : 0;
+        const un = Dtao.simulateUnstake(d.subnetTao, d.subnetAlphaIn, alphaEq, d.swapFeeBps);
+        const stCls = st.slippagePct >= 5 ? 'accent-crimson' : st.slippagePct >= 2 ? 'accent-amber' : 'accent-emerald';
+        const unCls = un.slippagePct >= 5 ? 'accent-crimson' : un.slippagePct >= 2 ? 'accent-amber' : 'accent-emerald';
+        const rowCls = idx === closestIdx ? 'row-highlight' : '';
+        return `
+          <tr class="${rowCls}">
+            <td class="mono">${t.label}</td>
+            <td class="num">${fmtNum(sizeTao, 1)} τ</td>
+            <td class="num">${fmtNum(st.alphaOut, 1)} α</td>
+            <td class="num ${stCls}">${st.slippagePct.toFixed(2)}%</td>
+            <td class="num">${fmtNum(un.taoOut, 2)} τ</td>
+            <td class="num ${unCls}">${un.slippagePct.toFixed(2)}%</td>
+            <td class="num">${st.spotPriceAfter.toFixed(4)} τ/α</td>
+          </tr>
+        `;
+      })
+      .join('');
   }
 
   function applyDtaoPreset(presetId) {
@@ -374,7 +422,7 @@
     if (res.flaggedPairs.length > 0) {
       const items = res.flaggedPairs
         .slice(0, 4)
-        .map((p) => `<strong>${p.valA} ↔ ${p.valB}</strong> (cos = ${p.similarity.toFixed(4)})`)
+        .map((p) => `<strong>${p.valA} / ${p.valB}</strong> (cos = ${p.similarity.toFixed(4)})`)
         .join(' &nbsp;·&nbsp; ');
       alertBox.innerHTML =
         `<strong>WEIGHT-COPYING ALERT:</strong> ${res.flaggedPairs.length} validator pairs exceed cos ≥ 0.985 — ${items}. ` +

@@ -1,33 +1,37 @@
 /**
- * TaoPulse — Custom High-DPI HTML5 Canvas Visualizers.
- * Zero CDN dependencies; crisp retina rendering tuned for 1920x1080 dark terminal UI.
+ * TaoPulse — Institutional High-DPI HTML5 Canvas Visualizers.
+ * Matte Charcoal / Monochrome + Disciplined Emerald (#10B981) palette.
+ * Strictly zero gradients, zero glow shadows, sharp <= 2px geometry.
  *
  * Includes:
  * 1. drawSlippageCurve   — dTAO AMM Stake/Unstake Slippage & Depth Curve
  * 2. drawTempoTrajectory — Multi-Tempo Alpha Price Line + Automatic Buyback Bar Chart
  * 3. drawYumaHeatmap     — Validator × Miner Interactive Weights / Bonds / Clipping Heatmap
- * 4. drawHealthGauge     — 0–100 Pre-Flight Validator Audit Semicircular Arc Gauge
+ * 4. drawHealthGauge     — 0–100 Pre-Flight Validator Audit Precision Arc Gauge
  */
 (function (root) {
   'use strict';
 
   const COLORS = {
-    bg: '#0A0F1A',
-    grid: 'rgba(148, 163, 184, 0.11)',
-    gridStrong: 'rgba(148, 163, 184, 0.22)',
-    axisText: '#8B9BB4',
-    ice: '#E2E8F0',
-    emerald: '#10F5A0',
-    emeraldSoft: 'rgba(16, 245, 160, 0.16)',
-    cyan: '#38BDF8',
-    cyanSoft: 'rgba(56, 189, 248, 0.18)',
-    amber: '#F59E0B',
-    amberSoft: 'rgba(245, 158, 11, 0.22)',
-    crimson: '#F43F5E',
-    crimsonSoft: 'rgba(244, 63, 94, 0.18)',
-    slateLine: '#64748B',
-    tooltipBg: 'rgba(6, 10, 18, 0.95)',
-    tooltipBorder: 'rgba(16, 245, 160, 0.45)'
+    bg: '#0D0F14',
+    grid: '#1B1F2A',
+    gridStrong: '#2A303E',
+    axisText: '#9CA3AF',
+    mutedText: '#6B7280',
+    ice: '#F4F4F5',
+    emerald: '#10B981',
+    emeraldFill: 'rgba(16, 185, 129, 0.08)',
+    silver: '#A1A1AA',
+    silverFill: 'rgba(161, 161, 170, 0.24)',
+    silverStroke: 'rgba(212, 212, 216, 0.55)',
+    amber: '#D97706',
+    amberText: '#F59E0B',
+    crimson: '#DC2626',
+    crimsonText: '#F87171',
+    crimsonFill: 'rgba(220, 38, 38, 0.08)',
+    slateLine: '#6B7280',
+    tooltipBg: '#0A0B0E',
+    tooltipBorder: '#323846'
   };
 
   const FONT_MONO = '11px "JetBrains Mono", "Cascadia Code", Consolas, monospace';
@@ -48,8 +52,13 @@
     return { ctx, width, height };
   }
 
-  function drawRoundedRect(ctx, x, y, w, h, r) {
-    const radius = Math.min(r, w / 2, h / 2);
+  function drawSharpRect(ctx, x, y, w, h, r) {
+    const radius = Math.min(Math.max(0, r || 0), 2, w / 2, h / 2);
+    if (radius <= 0) {
+      ctx.beginPath();
+      ctx.rect(x, y, w, h);
+      return;
+    }
     ctx.beginPath();
     ctx.moveTo(x + radius, y);
     ctx.arcTo(x + w, y, x + w, y + h, radius);
@@ -67,6 +76,10 @@
     return val.toFixed(2);
   }
 
+  function clamp(v, lo, hi) {
+    return Math.min(Math.max(v, lo), hi);
+  }
+
   /**
    * 1. AMM Slippage & Price Impact Curve
    */
@@ -74,7 +87,7 @@
     const { ctx, width, height } = setupCanvas(canvas);
     ctx.clearRect(0, 0, width, height);
 
-    const pad = { top: 28, right: 24, bottom: 40, left: 56 };
+    const pad = { top: 28, right: 20, bottom: 38, left: 52 };
     const plotW = width - pad.left - pad.right;
     const plotH = height - pad.top - pad.bottom;
 
@@ -98,7 +111,7 @@
     const yTicks = 5;
     for (let i = 0; i <= yTicks; i++) {
       const val = (yMax * i) / yTicks;
-      const py = yToPx(val);
+      const py = Math.round(yToPx(val)) + 0.5;
       ctx.strokeStyle = i === 0 ? COLORS.gridStrong : COLORS.grid;
       ctx.lineWidth = 1;
       ctx.beginPath();
@@ -116,7 +129,7 @@
     const xTicks = 5;
     for (let i = 0; i <= xTicks; i++) {
       const val = (maxX * i) / xTicks;
-      const px = xToPx(val);
+      const px = Math.round(xToPx(val)) + 0.5;
       ctx.strokeStyle = COLORS.grid;
       ctx.beginPath();
       ctx.moveTo(px, pad.top);
@@ -124,18 +137,18 @@
       ctx.stroke();
 
       ctx.fillStyle = COLORS.axisText;
-      ctx.fillText(formatCompact(val) + ' τ', px, pad.top + plotH + 8);
+      ctx.fillText(formatCompact(val) + ' τ', px, pad.top + plotH + 7);
     }
 
     // Threshold guides: 2% Healthy & 5% Warning
     [
-      { pct: 2, label: '2% Healthy Depth', color: 'rgba(16, 245, 160, 0.45)' },
-      { pct: 5, label: '5% Caution', color: 'rgba(245, 158, 11, 0.50)' }
+      { pct: 2, label: '2% DEPTH', color: 'rgba(34, 197, 94, 0.55)' },
+      { pct: 5, label: '5% ALERT', color: 'rgba(217, 119, 6, 0.65)' }
     ].forEach((guide) => {
       if (guide.pct < yMax) {
-        const py = yToPx(guide.pct);
+        const py = Math.round(yToPx(guide.pct)) + 0.5;
         ctx.save();
-        ctx.setLineDash([4, 4]);
+        ctx.setLineDash([3, 3]);
         ctx.strokeStyle = guide.color;
         ctx.lineWidth = 1;
         ctx.beginPath();
@@ -154,23 +167,20 @@
 
     const isUnstake = curveData.direction === 'unstake';
 
-    // Helper to stroke & fill a slippage curve
-    const renderSeries = (key, color, isPrimary) => {
+    // Flat translucent area fill (zero gradients) + crisp stepped vector stroke
+    const renderSeries = (key, color, fillColor, isPrimary) => {
       if (isPrimary) {
-        const grad = ctx.createLinearGradient(0, pad.top, 0, pad.top + plotH);
-        grad.addColorStop(0, color === COLORS.emerald ? 'rgba(16, 245, 160, 0.24)' : 'rgba(244, 63, 94, 0.24)');
-        grad.addColorStop(1, 'rgba(6, 8, 13, 0.0)');
         ctx.beginPath();
         ctx.moveTo(xToPx(pts[0].tradeSizeTao), yToPx(0));
         pts.forEach((p) => ctx.lineTo(xToPx(p.tradeSizeTao), yToPx(p[key])));
         ctx.lineTo(xToPx(pts[pts.length - 1].tradeSizeTao), yToPx(0));
         ctx.closePath();
-        ctx.fillStyle = grad;
+        ctx.fillStyle = fillColor;
         ctx.fill();
       }
 
       ctx.save();
-      if (!isPrimary) ctx.setLineDash([5, 4]);
+      if (!isPrimary) ctx.setLineDash([4, 4]);
       ctx.beginPath();
       pts.forEach((p, idx) => {
         const px = xToPx(p.tradeSizeTao);
@@ -178,58 +188,51 @@
         if (idx === 0) ctx.moveTo(px, py);
         else ctx.lineTo(px, py);
       });
-      ctx.strokeStyle = isPrimary ? color : 'rgba(148, 163, 184, 0.55)';
-      ctx.lineWidth = isPrimary ? 2.5 : 1.5;
+      ctx.strokeStyle = isPrimary ? color : COLORS.slateLine;
+      ctx.lineWidth = isPrimary ? 2 : 1.3;
       ctx.stroke();
       ctx.restore();
     };
 
-    renderSeries('stakeSlippagePct', COLORS.emerald, !isUnstake);
-    renderSeries('unstakeSlippagePct', COLORS.crimson, isUnstake);
+    renderSeries('stakeSlippagePct', COLORS.emerald, COLORS.emeraldFill, !isUnstake);
+    renderSeries('unstakeSlippagePct', COLORS.crimsonText, COLORS.crimsonFill, isUnstake);
 
-    // Highlight selected trade marker
+    // Selected trade crosshair marker
     const cur = curveData.currentTrade;
     const selX = xToPx(curveData.selectedSizeTao);
     const selY = yToPx(cur.slippagePct);
-    const activeColor = isUnstake ? COLORS.crimson : COLORS.emerald;
+    const activeColor = isUnstake ? COLORS.crimsonText : COLORS.emerald;
 
     ctx.save();
-    ctx.setLineDash([3, 3]);
+    ctx.setLineDash([2, 3]);
     ctx.strokeStyle = activeColor;
-    ctx.lineWidth = 1.2;
+    ctx.lineWidth = 1;
     ctx.beginPath();
     ctx.moveTo(selX, pad.top);
     ctx.lineTo(selX, pad.top + plotH);
     ctx.stroke();
     ctx.restore();
 
-    // Glowing point
-    ctx.beginPath();
-    ctx.arc(selX, selY, 8, 0, Math.PI * 2);
-    ctx.fillStyle = isUnstake ? COLORS.crimsonSoft : COLORS.emeraldSoft;
-    ctx.fill();
-    ctx.beginPath();
-    ctx.arc(selX, selY, 4.2, 0, Math.PI * 2);
     ctx.fillStyle = activeColor;
-    ctx.fill();
-    ctx.strokeStyle = '#06080D';
+    ctx.fillRect(selX - 3.5, selY - 3.5, 7, 7);
+    ctx.strokeStyle = COLORS.bg;
     ctx.lineWidth = 1.5;
-    ctx.stroke();
+    ctx.strokeRect(selX - 3.5, selY - 3.5, 7, 7);
 
     // Top Legend
     ctx.font = FONT_UI;
     ctx.textAlign = 'left';
     ctx.textBaseline = 'middle';
     const legY = 12;
-    ctx.fillStyle = !isUnstake ? COLORS.emerald : COLORS.axisText;
-    ctx.fillRect(pad.left, legY - 2, 12, 3);
+    ctx.fillStyle = !isUnstake ? COLORS.emerald : COLORS.mutedText;
+    ctx.fillRect(pad.left, legY - 1.5, 10, 3);
     ctx.fillStyle = !isUnstake ? COLORS.ice : COLORS.axisText;
-    ctx.fillText('Stake (τ → α)', pad.left + 16, legY);
+    ctx.fillText('Stake (τ → α)', pad.left + 15, legY);
 
-    ctx.fillStyle = isUnstake ? COLORS.crimson : COLORS.axisText;
-    ctx.fillRect(pad.left + 114, legY - 2, 12, 3);
+    ctx.fillStyle = isUnstake ? COLORS.crimsonText : COLORS.mutedText;
+    ctx.fillRect(pad.left + 114, legY - 1.5, 10, 3);
     ctx.fillStyle = isUnstake ? COLORS.ice : COLORS.axisText;
-    ctx.fillText('Unstake (α → τ)', pad.left + 130, legY);
+    ctx.fillText('Unstake (α → τ)', pad.left + 129, legY);
 
     // Interactive hover tooltip
     if (typeof hoverX === 'number' && hoverX >= pad.left && hoverX <= width - pad.right) {
@@ -239,30 +242,28 @@
       const hx = xToPx(pt.tradeSizeTao);
       const hy = yToPx(isUnstake ? pt.unstakeSlippagePct : pt.stakeSlippagePct);
 
-      ctx.strokeStyle = 'rgba(226, 232, 240, 0.35)';
+      ctx.strokeStyle = '#4B5563';
       ctx.lineWidth = 1;
       ctx.beginPath();
       ctx.moveTo(hx, pad.top);
       ctx.lineTo(hx, pad.top + plotH);
       ctx.stroke();
 
-      ctx.beginPath();
-      ctx.arc(hx, hy, 4, 0, Math.PI * 2);
       ctx.fillStyle = COLORS.ice;
-      ctx.fill();
+      ctx.fillRect(hx - 3, hy - 3, 6, 6);
 
       const lines = [
-        `Size: ${pt.tradeSizeTao.toFixed(1)} τ eq.`,
-        `Stake Slip:   ${pt.stakeSlippagePct.toFixed(2)}%`,
-        `Unstake Slip: ${pt.unstakeSlippagePct.toFixed(2)}%`,
-        `Exec Price:   ${(isUnstake ? pt.unstakeExecPrice : pt.stakeExecPrice).toFixed(4)} τ/α`
+        `SIZE   ${pt.tradeSizeTao.toFixed(1)} τ eq.`,
+        `STAKE  ${pt.stakeSlippagePct.toFixed(2)}%`,
+        `UNSTK  ${pt.unstakeSlippagePct.toFixed(2)}%`,
+        `EXEC   ${(isUnstake ? pt.unstakeExecPrice : pt.stakeExecPrice).toFixed(4)} τ/α`
       ];
-      const boxW = 166;
-      const boxH = 74;
-      const bx = hx + 14 + boxW > width - 8 ? hx - boxW - 14 : hx + 14;
+      const boxW = 158;
+      const boxH = 72;
+      const bx = hx + 12 + boxW > width - 8 ? hx - boxW - 12 : hx + 12;
       const by = Math.max(pad.top + 4, Math.min(hy - boxH / 2, pad.top + plotH - boxH - 4));
 
-      drawRoundedRect(ctx, bx, by, boxW, boxH, 6);
+      drawSharpRect(ctx, bx, by, boxW, boxH, 2);
       ctx.fillStyle = COLORS.tooltipBg;
       ctx.fill();
       ctx.strokeStyle = COLORS.tooltipBorder;
@@ -274,15 +275,14 @@
       ctx.textBaseline = 'top';
       lines.forEach((ln, li) => {
         ctx.fillStyle = li === 0 ? COLORS.emerald : COLORS.ice;
-        ctx.fillText(ln, bx + 10, by + 9 + li * 15);
+        ctx.fillText(ln, bx + 9, by + 8 + li * 15);
       });
     }
 
-    // X-Axis Caption
     ctx.font = '10px "Inter", "Segoe UI", system-ui, sans-serif';
-    ctx.fillStyle = COLORS.axisText;
+    ctx.fillStyle = COLORS.mutedText;
     ctx.textAlign = 'center';
-    ctx.fillText('Trade Size (TAO Equivalent)', pad.left + plotW / 2, height - 10);
+    ctx.fillText('Trade Size (TAO Equivalent)', pad.left + plotW / 2, height - 9);
 
     return { pad, plotW, plotH };
   }
@@ -297,7 +297,7 @@
     const series = simResult.series || [];
     if (series.length < 2) return null;
 
-    const pad = { top: 28, right: 54, bottom: 40, left: 60 };
+    const pad = { top: 28, right: 52, bottom: 38, left: 56 };
     const plotW = width - pad.left - pad.right;
     const plotH = height - pad.top - pad.bottom;
 
@@ -320,7 +320,7 @@
     const yTicks = 5;
     for (let i = 0; i <= yTicks; i++) {
       const frac = i / yTicks;
-      const py = pad.top + plotH - frac * plotH;
+      const py = Math.round(pad.top + plotH - frac * plotH) + 0.5;
       ctx.strokeStyle = i === 0 ? COLORS.gridStrong : COLORS.grid;
       ctx.lineWidth = 1;
       ctx.beginPath();
@@ -335,7 +335,7 @@
       ctx.fillText(pVal.toFixed(3), pad.left - 8, py);
 
       const bbVal = frac * maxBuyback * 2.2;
-      ctx.fillStyle = 'rgba(56, 189, 248, 0.72)';
+      ctx.fillStyle = COLORS.mutedText;
       ctx.textAlign = 'left';
       ctx.fillText(bbVal.toFixed(1) + 'τ', width - pad.right + 6, py);
     }
@@ -347,56 +347,54 @@
     for (let t = 0; t <= maxTempo; t += step) {
       const px = xToPx(t);
       ctx.fillStyle = COLORS.axisText;
-      ctx.fillText('T' + t, px, pad.top + plotH + 8);
+      ctx.fillText('T' + t, px, pad.top + plotH + 7);
     }
 
-    // Draw Automatic Buyback Bars & Whale Shock Indicator
-    const barW = Math.max(3, Math.min(18, (plotW / series.length) * 0.56));
+    // Automatic Buyback Bars (monochrome silver/zinc) & Whale Shock Indicator
+    const barW = Math.max(3, Math.min(16, (plotW / series.length) * 0.52));
     series.forEach((s) => {
       const px = xToPx(s.tempo);
       if (s.buybackTao > 0) {
         const bh = yBarHeight(s.buybackTao);
         const by = pad.top + plotH - bh;
-        ctx.fillStyle = 'rgba(56, 189, 248, 0.34)';
-        drawRoundedRect(ctx, px - barW / 2, by, barW, bh, 2);
-        ctx.fill();
-        ctx.strokeStyle = 'rgba(56, 189, 248, 0.72)';
+        ctx.fillStyle = COLORS.silverFill;
+        ctx.fillRect(px - barW / 2, by, barW, bh);
+        ctx.strokeStyle = COLORS.silverStroke;
         ctx.lineWidth = 0.8;
-        ctx.stroke();
+        ctx.strokeRect(px - barW / 2, by, barW, bh);
       }
 
       if (s.whaleDumpTao > 0) {
         ctx.save();
         ctx.setLineDash([3, 3]);
         ctx.strokeStyle = COLORS.crimson;
-        ctx.lineWidth = 1.5;
+        ctx.lineWidth = 1.4;
         ctx.beginPath();
         ctx.moveTo(px, pad.top);
         ctx.lineTo(px, pad.top + plotH);
         ctx.stroke();
         ctx.restore();
 
-        // Whale shock pill badge
-        const badgeText = `WHALE DUMP -${s.whaleDumpTao}τ`;
+        const badgeText = `WHALE -${s.whaleDumpTao}τ`;
         ctx.font = '600 10px "JetBrains Mono", Consolas, monospace';
-        const tw = ctx.measureText(badgeText).width + 12;
+        const tw = ctx.measureText(badgeText).width + 10;
         const bx = clamp(px - tw / 2, pad.left + 2, width - pad.right - tw - 2);
-        drawRoundedRect(ctx, bx, pad.top + 4, tw, 18, 4);
-        ctx.fillStyle = 'rgba(244, 63, 94, 0.22)';
+        drawSharpRect(ctx, bx, pad.top + 4, tw, 17, 2);
+        ctx.fillStyle = '#1E1113';
         ctx.fill();
         ctx.strokeStyle = COLORS.crimson;
         ctx.lineWidth = 1;
         ctx.stroke();
-        ctx.fillStyle = '#FDA4AF';
+        ctx.fillStyle = COLORS.crimsonText;
         ctx.textAlign = 'center';
         ctx.textBaseline = 'middle';
-        ctx.fillText(badgeText, bx + tw / 2, pad.top + 13);
+        ctx.fillText(badgeText, bx + tw / 2, pad.top + 12.5);
       }
     });
 
     // Baseline Price Dashed Line (No Root Cap Buybacks)
     ctx.save();
-    ctx.setLineDash([5, 4]);
+    ctx.setLineDash([4, 4]);
     ctx.beginPath();
     series.forEach((s, idx) => {
       const px = xToPx(s.tempo);
@@ -405,22 +403,20 @@
       else ctx.lineTo(px, py);
     });
     ctx.strokeStyle = COLORS.slateLine;
-    ctx.lineWidth = 1.6;
+    ctx.lineWidth = 1.5;
     ctx.stroke();
     ctx.restore();
 
-    // Active Alpha Price Area + Glowing Emerald Line
-    const grad = ctx.createLinearGradient(0, pad.top, 0, pad.top + plotH);
-    grad.addColorStop(0, 'rgba(16, 245, 160, 0.22)');
-    grad.addColorStop(1, 'rgba(16, 245, 160, 0.00)');
+    // Flat translucent area under Alpha Price (zero gradients)
     ctx.beginPath();
     ctx.moveTo(xToPx(series[0].tempo), pad.top + plotH);
     series.forEach((s) => ctx.lineTo(xToPx(s.tempo), yPriceToPx(s.price)));
     ctx.lineTo(xToPx(series[series.length - 1].tempo), pad.top + plotH);
     ctx.closePath();
-    ctx.fillStyle = grad;
+    ctx.fillStyle = COLORS.emeraldFill;
     ctx.fill();
 
+    // Active Alpha Price Line
     ctx.beginPath();
     series.forEach((s, idx) => {
       const px = xToPx(s.tempo);
@@ -429,15 +425,13 @@
       else ctx.lineTo(px, py);
     });
     ctx.strokeStyle = COLORS.emerald;
-    ctx.lineWidth = 2.4;
+    ctx.lineWidth = 2;
     ctx.stroke();
 
-    // Endpoint dot
+    // Crisp square endpoint marker
     const last = series[series.length - 1];
-    ctx.beginPath();
-    ctx.arc(xToPx(last.tempo), yPriceToPx(last.price), 4, 0, Math.PI * 2);
     ctx.fillStyle = COLORS.emerald;
-    ctx.fill();
+    ctx.fillRect(xToPx(last.tempo) - 3, yPriceToPx(last.price) - 3, 6, 6);
 
     // Top Legend
     ctx.font = FONT_UI;
@@ -445,19 +439,19 @@
     ctx.textBaseline = 'middle';
     const ly = 12;
     ctx.fillStyle = COLORS.emerald;
-    ctx.fillRect(pad.left, ly - 2, 12, 3);
+    ctx.fillRect(pad.left, ly - 1.5, 10, 3);
     ctx.fillStyle = COLORS.ice;
-    ctx.fillText('Alpha Price (w/ Buybacks)', pad.left + 16, ly);
+    ctx.fillText('Alpha Price (Buybacks)', pad.left + 14, ly);
 
     ctx.fillStyle = COLORS.slateLine;
-    ctx.fillRect(pad.left + 166, ly - 1, 12, 2);
+    ctx.fillRect(pad.left + 150, ly - 1, 10, 2);
     ctx.fillStyle = COLORS.axisText;
-    ctx.fillText('Baseline (No Cap)', pad.left + 182, ly);
+    ctx.fillText('No-Cap Base', pad.left + 164, ly);
 
-    ctx.fillStyle = 'rgba(56, 189, 248, 0.72)';
-    ctx.fillRect(pad.left + 296, ly - 4, 8, 8);
-    ctx.fillStyle = COLORS.cyan;
-    ctx.fillText('Buyback τ', pad.left + 308, ly);
+    ctx.fillStyle = COLORS.silverStroke;
+    ctx.fillRect(pad.left + 244, ly - 3.5, 7, 7);
+    ctx.fillStyle = COLORS.axisText;
+    ctx.fillText('Buyback τ', pad.left + 255, ly);
 
     // Interactive Hover
     if (typeof hoverX === 'number' && hoverX >= pad.left && hoverX <= width - pad.right) {
@@ -467,34 +461,32 @@
       const hx = xToPx(pt.tempo);
       const hy = yPriceToPx(pt.price);
 
-      ctx.strokeStyle = 'rgba(226, 232, 240, 0.35)';
+      ctx.strokeStyle = '#4B5563';
       ctx.lineWidth = 1;
       ctx.beginPath();
       ctx.moveTo(hx, pad.top);
       ctx.lineTo(hx, pad.top + plotH);
       ctx.stroke();
 
-      ctx.beginPath();
-      ctx.arc(hx, hy, 4.5, 0, Math.PI * 2);
       ctx.fillStyle = COLORS.emerald;
-      ctx.fill();
-      ctx.strokeStyle = '#06080D';
+      ctx.fillRect(hx - 3.5, hy - 3.5, 7, 7);
+      ctx.strokeStyle = COLORS.bg;
       ctx.lineWidth = 1.5;
-      ctx.stroke();
+      ctx.strokeRect(hx - 3.5, hy - 3.5, 7, 7);
 
       const lines = [
-        `Tempo ${pt.tempo} (+${pt.blockOffset} blk)`,
-        `Alpha Price: ${pt.price.toFixed(4)} τ/α`,
-        `No-Cap Base: ${pt.baselinePrice.toFixed(4)} τ/α`,
-        `Buyback:     +${pt.buybackTao.toFixed(2)} τ`,
-        `Pool Depth:  ${formatCompact(pt.subnetTao)} τ`
+        `TEMPO ${pt.tempo} (+${pt.blockOffset} blk)`,
+        `PRICE   ${pt.price.toFixed(4)} τ/α`,
+        `BASE    ${pt.baselinePrice.toFixed(4)} τ/α`,
+        `BUYBACK +${pt.buybackTao.toFixed(2)} τ`,
+        `DEPTH   ${formatCompact(pt.subnetTao)} τ`
       ];
-      const boxW = 178;
-      const boxH = 88;
-      const bx = hx + 14 + boxW > width - pad.right ? hx - boxW - 14 : hx + 14;
+      const boxW = 172;
+      const boxH = 86;
+      const bx = hx + 12 + boxW > width - pad.right ? hx - boxW - 12 : hx + 12;
       const by = Math.max(pad.top + 4, Math.min(hy - boxH / 2, pad.top + plotH - boxH - 4));
 
-      drawRoundedRect(ctx, bx, by, boxW, boxH, 6);
+      drawSharpRect(ctx, bx, by, boxW, boxH, 2);
       ctx.fillStyle = COLORS.tooltipBg;
       ctx.fill();
       ctx.strokeStyle = COLORS.tooltipBorder;
@@ -505,21 +497,17 @@
       ctx.textAlign = 'left';
       ctx.textBaseline = 'top';
       lines.forEach((ln, li) => {
-        ctx.fillStyle = li === 0 ? COLORS.emerald : li === 3 ? COLORS.cyan : COLORS.ice;
-        ctx.fillText(ln, bx + 10, by + 9 + li * 15);
+        ctx.fillStyle = li === 0 ? COLORS.emerald : COLORS.ice;
+        ctx.fillText(ln, bx + 9, by + 8 + li * 15);
       });
     }
 
     ctx.font = '10px "Inter", "Segoe UI", system-ui, sans-serif';
-    ctx.fillStyle = COLORS.axisText;
+    ctx.fillStyle = COLORS.mutedText;
     ctx.textAlign = 'center';
-    ctx.fillText('Subtensor Tempos (360 blocks / tempo)', pad.left + plotW / 2, height - 10);
+    ctx.fillText('Subtensor Tempos (360 blocks / tempo)', pad.left + plotW / 2, height - 9);
 
     return { pad, plotW, plotH };
-  }
-
-  function clamp(v, lo, hi) {
-    return Math.min(Math.max(v, lo), hi);
   }
 
   /**
@@ -545,14 +533,13 @@
       isDangerScale = true;
     }
 
-    const pad = { top: 44, right: 16, bottom: 48, left: 132 };
+    const pad = { top: 42, right: 14, bottom: 46, left: 132 };
     const gridW = width - pad.left - pad.right;
     const gridH = height - pad.top - pad.bottom;
     const cellW = gridW / M;
     const cellH = gridH / V;
-    const gap = 4;
+    const gap = 3;
 
-    // Max scale for vivid color intensity
     let maxVal = 0.01;
     for (let i = 0; i < V; i++) {
       for (let j = 0; j < M; j++) {
@@ -568,39 +555,36 @@
       ctx.font = FONT_MONO_BOLD;
       ctx.fillStyle = COLORS.ice;
       ctx.textBaseline = 'bottom';
-      ctx.fillText(`UID ${miners[j].uid}`, cx, pad.top - 20);
+      ctx.fillText(`UID ${miners[j].uid}`, cx, pad.top - 19);
 
       ctx.font = '10px "JetBrains Mono", Consolas, monospace';
-      ctx.fillStyle = COLORS.cyan;
+      ctx.fillStyle = COLORS.axisText;
       ctx.fillText(`C=${(miners[j].consensusWeight * 100).toFixed(0)}%`, cx, pad.top - 6);
     }
 
-    // Row Headers (Validators) + Cells
+    // Row Headers (Validators) + Sharp Matrix Cells
     for (let i = 0; i < V; i++) {
       const ry = pad.top + i * cellH;
       const v = vals[i];
 
-      // Status dot
-      const dotColor = v.status === 'CLIPPED'
+      const statusColor = v.status === 'CLIPPED'
         ? COLORS.crimson
         : v.status === 'COPY-RISK'
-          ? COLORS.amber
+          ? COLORS.amberText
           : COLORS.emerald;
-      ctx.beginPath();
-      ctx.arc(14, ry + cellH / 2, 4, 0, Math.PI * 2);
-      ctx.fillStyle = dotColor;
-      ctx.fill();
+      ctx.fillStyle = statusColor;
+      ctx.fillRect(10, ry + cellH / 2 - 3, 6, 6);
 
       ctx.font = FONT_UI;
       ctx.fillStyle = COLORS.ice;
       ctx.textAlign = 'left';
       ctx.textBaseline = 'bottom';
-      ctx.fillText(v.name, 25, ry + cellH / 2 + 1);
+      ctx.fillText(v.name, 22, ry + cellH / 2 + 1);
 
       ctx.font = '10px "JetBrains Mono", Consolas, monospace';
       ctx.fillStyle = COLORS.axisText;
       ctx.textBaseline = 'top';
-      ctx.fillText(`S:${v.stakeSharePct.toFixed(0)}% · VT:${v.vTrust.toFixed(2)}`, 25, ry + cellH / 2 + 3);
+      ctx.fillText(`S:${v.stakeSharePct.toFixed(0)}% · VT:${v.vTrust.toFixed(2)}`, 22, ry + cellH / 2 + 3);
 
       for (let j = 0; j < M; j++) {
         const val = matrix[i][j];
@@ -613,15 +597,15 @@
         let fillStyle;
         if (isDangerScale) {
           fillStyle = val < 0.004
-            ? 'rgba(15, 23, 42, 0.85)'
-            : `rgba(244, 63, 94, ${(0.16 + intensity * 0.78).toFixed(3)})`;
+            ? '#13161D'
+            : `rgba(220, 38, 38, ${(0.18 + intensity * 0.72).toFixed(3)})`;
         } else if (mode === 'bonds') {
-          fillStyle = `rgba(56, 189, 248, ${(0.08 + intensity * 0.78).toFixed(3)})`;
+          fillStyle = `rgba(228, 228, 231, ${(0.06 + intensity * 0.68).toFixed(3)})`;
         } else {
-          fillStyle = `rgba(16, 245, 160, ${(0.07 + intensity * 0.76).toFixed(3)})`;
+          fillStyle = `rgba(16, 185, 129, ${(0.06 + intensity * 0.72).toFixed(3)})`;
         }
 
-        drawRoundedRect(ctx, x, y, w, h, 5);
+        drawSharpRect(ctx, x, y, w, h, 2);
         ctx.fillStyle = fillStyle;
         ctx.fill();
 
@@ -629,38 +613,37 @@
         ctx.strokeStyle = isHovered
           ? COLORS.ice
           : isDangerScale && val >= 0.05
-            ? 'rgba(244, 63, 94, 0.65)'
-            : 'rgba(148, 163, 184, 0.14)';
-        ctx.lineWidth = isHovered ? 2 : 1;
+            ? 'rgba(220, 38, 38, 0.70)'
+            : '#1E222D';
+        ctx.lineWidth = isHovered ? 1.5 : 1;
         ctx.stroke();
 
-        // Cell value text
         ctx.font = FONT_MONO_BOLD;
         ctx.textAlign = 'center';
         ctx.textBaseline = 'middle';
-        ctx.fillStyle = intensity > 0.62 && !isDangerScale ? '#04120C' : COLORS.ice;
+        ctx.fillStyle = intensity > 0.62 && !isDangerScale ? '#0A0B0E' : COLORS.ice;
         const pctStr = (val * 100).toFixed(1) + '%';
         ctx.fillText(pctStr, x + w / 2, y + h / 2);
       }
     }
 
     // Bottom Miner Incentive Summary Bar
-    const sumY = pad.top + gridH + 10;
-    ctx.font = '600 10px "Inter", "Segoe UI", system-ui, sans-serif';
-    ctx.fillStyle = COLORS.emerald;
+    const sumY = pad.top + gridH + 9;
+    ctx.font = '600 10px "JetBrains Mono", Consolas, monospace';
+    ctx.fillStyle = COLORS.axisText;
     ctx.textAlign = 'left';
     ctx.textBaseline = 'middle';
-    ctx.fillText('MINER INCENTIVE', 12, sumY + 14);
+    ctx.fillText('INCENTIVE Ij', 10, sumY + 13);
 
     for (let j = 0; j < M; j++) {
       const x = pad.left + j * cellW + gap / 2;
       const w = Math.max(8, cellW - gap);
       const incPct = miners[j].incentivePct;
 
-      drawRoundedRect(ctx, x, sumY + 2, w, 24, 4);
-      ctx.fillStyle = 'rgba(16, 245, 160, 0.10)';
+      drawSharpRect(ctx, x, sumY + 2, w, 22, 2);
+      ctx.fillStyle = '#111318';
       ctx.fill();
-      ctx.strokeStyle = 'rgba(16, 245, 160, 0.28)';
+      ctx.strokeStyle = '#222631';
       ctx.lineWidth = 1;
       ctx.stroke();
 
@@ -668,22 +651,22 @@
       ctx.fillStyle = COLORS.emerald;
       ctx.textAlign = 'center';
       ctx.textBaseline = 'middle';
-      ctx.fillText(incPct.toFixed(1) + '%', x + w / 2, sumY + 14);
+      ctx.fillText(incPct.toFixed(1) + '%', x + w / 2, sumY + 13);
     }
 
     return { pad, cellW, cellH, rows: V, cols: M };
   }
 
   /**
-   * 4. Pre-Flight Auditor 0–100 Health Arc Gauge
+   * 4. Pre-Flight Auditor 0–100 Flat Precision Arc Gauge (Zero Glow Shadows)
    */
   function drawHealthGauge(canvas, score, grade, verdict) {
     const { ctx, width, height } = setupCanvas(canvas);
     ctx.clearRect(0, 0, width, height);
 
     const cx = width / 2;
-    const cy = height * 0.60;
-    const radius = Math.min(width * 0.37, height * 0.46);
+    const cy = height * 0.54;
+    const radius = Math.min(width * 0.35, height * 0.43);
     const startAngle = Math.PI * 0.80;
     const endAngle = Math.PI * 2.20;
     const totalSweep = endAngle - startAngle;
@@ -693,82 +676,63 @@
     const accent = clampedScore >= 80
       ? COLORS.emerald
       : clampedScore >= 50
-        ? COLORS.amber
-        : COLORS.crimson;
+        ? COLORS.amberText
+        : COLORS.crimsonText;
 
-    // Background track
-    ctx.lineCap = 'round';
-    ctx.lineWidth = 14;
-    ctx.strokeStyle = 'rgba(148, 163, 184, 0.14)';
+    // Background track (flat butt caps, crisp technical instrument)
+    ctx.lineCap = 'butt';
+    ctx.lineWidth = 12;
+    ctx.strokeStyle = '#1E222D';
     ctx.beginPath();
     ctx.arc(cx, cy, radius, startAngle, endAngle);
     ctx.stroke();
 
-    // Subtle zone tick marks
+    // Precision tick marks
     for (let t = 0; t <= 10; t++) {
       const a = startAngle + (t / 10) * totalSweep;
-      const r1 = radius - 16;
-      const r2 = radius - 22;
-      ctx.strokeStyle = 'rgba(148, 163, 184, 0.25)';
-      ctx.lineWidth = t % 5 === 0 ? 1.8 : 1;
+      const r1 = radius - 12;
+      const r2 = radius - (t % 5 === 0 ? 19 : 16);
+      ctx.strokeStyle = t % 5 === 0 ? '#4B5563' : '#2A303E';
+      ctx.lineWidth = t % 5 === 0 ? 1.5 : 1;
       ctx.beginPath();
       ctx.moveTo(cx + Math.cos(a) * r1, cy + Math.sin(a) * r1);
       ctx.lineTo(cx + Math.cos(a) * r2, cy + Math.sin(a) * r2);
       ctx.stroke();
     }
 
-    // Active progress arc with glow
-    ctx.save();
-    ctx.shadowColor = accent;
-    ctx.shadowBlur = 16;
+    // Active flat solid progress arc
     ctx.strokeStyle = accent;
-    ctx.lineWidth = 14;
-    ctx.lineCap = 'round';
+    ctx.lineWidth = 12;
+    ctx.lineCap = 'butt';
     ctx.beginPath();
     ctx.arc(cx, cy, radius, startAngle, Math.max(startAngle + 0.02, scoreAngle));
     ctx.stroke();
-    ctx.restore();
 
-    // Endpoint cap dot
-    const ex = cx + Math.cos(scoreAngle) * radius;
-    const ey = cy + Math.sin(scoreAngle) * radius;
-    ctx.beginPath();
-    ctx.arc(ex, ey, 5, 0, Math.PI * 2);
-    ctx.fillStyle = '#06080D';
-    ctx.fill();
-    ctx.strokeStyle = COLORS.ice;
-    ctx.lineWidth = 2;
-    ctx.stroke();
-
-    // Center score readout
+    // Center numeric readout
     ctx.textAlign = 'center';
     ctx.textBaseline = 'middle';
-    ctx.font = '700 42px "JetBrains Mono", "Cascadia Code", Consolas, monospace';
+    ctx.font = '700 40px "JetBrains Mono", "Cascadia Code", Consolas, monospace';
     ctx.fillStyle = COLORS.ice;
     ctx.fillText(String(clampedScore), cx, cy - 8);
 
-    ctx.font = '600 11px "JetBrains Mono", Consolas, monospace';
+    ctx.font = '600 10.5px "JetBrains Mono", Consolas, monospace';
     ctx.fillStyle = COLORS.axisText;
-    ctx.fillText('HEALTH SCORE / 100', cx, cy + 20);
+    ctx.fillText('HEALTH SCORE / 100', cx, cy + 19);
 
-    // Grade pill
-    const pillText = `GRADE ${grade} · ${verdict}`;
-    ctx.font = '700 11px "JetBrains Mono", Consolas, monospace';
-    const pw = Math.min(width - 20, ctx.measureText(pillText).width + 24);
-    const py = cy + radius * 0.56;
-    drawRoundedRect(ctx, cx - pw / 2, py, pw, 26, 13);
-    ctx.fillStyle = clampedScore >= 80
-      ? 'rgba(16, 245, 160, 0.14)'
-      : clampedScore >= 50
-        ? 'rgba(245, 158, 11, 0.16)'
-        : 'rgba(244, 63, 94, 0.16)';
+    // Flat rectangular verdict stamp (2px radius)
+    const stampText = `GRADE ${grade} · ${verdict}`;
+    ctx.font = '600 10.5px "JetBrains Mono", Consolas, monospace';
+    const pw = Math.min(width - 18, ctx.measureText(stampText).width + 20);
+    const py = cy + radius * 0.54;
+    drawSharpRect(ctx, cx - pw / 2, py, pw, 24, 2);
+    ctx.fillStyle = '#0D0F14';
     ctx.fill();
     ctx.strokeStyle = accent;
     ctx.lineWidth = 1;
     ctx.stroke();
 
     ctx.fillStyle = accent;
-    ctx.fillText(pillText, cx, py + 13);
+    ctx.fillText(stampText, cx, py + 12);
   }
 
   const api = {
